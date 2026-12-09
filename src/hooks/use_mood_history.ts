@@ -13,6 +13,7 @@ type MoodEntryRow = {
   gad7: number | null;
   high_items: string[] | null;
   id: string;
+  is_crisis: boolean | null;
   phq9: number | null;
   time_period: MoodEntry['timePeriod'];
   timestamp: string;
@@ -65,7 +66,7 @@ export function useMoodHistory() {
     const localEntries = await loadLocalEntries(user.id);
     const { data: remoteRows, error: readError } = await client
       .from('mood_entries')
-      .select('id, user_id, timestamp, who5_pct, phq9, gad7, high_items, time_period')
+      .select('id, user_id, timestamp, who5_pct, phq9, gad7, high_items, is_crisis, time_period')
       .eq('user_id', user.id);
 
     if (readError) {
@@ -83,6 +84,7 @@ export function useMoodHistory() {
           gad7: entry.gad7,
           high_items: entry.highItems,
           id: entry.id,
+          is_crisis: entry.isCrisis,
           phq9: entry.phq9,
           time_period: entry.timePeriod,
           timestamp: entry.timestamp,
@@ -126,6 +128,7 @@ export function useMoodHistory() {
         gad7: scores.needsDeepScreen ? scores.gad7 : null,
         highItems: scores.highItems,
         id: createMoodEntryId(),
+        isCrisis: scores.isCrisis,
         phq9: scores.needsDeepScreen ? scores.phq9 : null,
         syncedAt: null,
         timePeriod: timeContext.period,
@@ -187,7 +190,9 @@ async function loadLocalEntries(userId?: string) {
       return [];
     }
 
-    return sortEntries(parsedValue.filter(isMoodEntry));
+    return sortEntries(
+      parsedValue.filter(isMoodEntry).map((entry) => ({ ...entry, isCrisis: entry.isCrisis === true })),
+    );
   } catch {
     return [];
   }
@@ -206,6 +211,7 @@ function mapMoodEntryRow(row: MoodEntryRow): MoodEntry {
     gad7: row.gad7,
     highItems: row.high_items ?? [],
     id: row.id,
+    isCrisis: row.is_crisis === true,
     phq9: row.phq9,
     syncedAt: new Date().toISOString(),
     timePeriod: row.time_period,

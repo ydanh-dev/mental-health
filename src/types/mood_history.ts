@@ -4,6 +4,7 @@ export interface MoodEntry {
   gad7: number | null;
   highItems: string[];
   id: string;
+  isCrisis: boolean;
   phq9: number | null;
   syncedAt: string | null;
   timePeriod: TimePeriod;

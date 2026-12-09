@@ -476,6 +476,9 @@ export function AIChatFab({ onboardingProfile, scores }: AIChatFabProps) {
                   <Text numberOfLines={1} style={styles.panelTitle}>
                     {aiChatContent.header.title}
                   </Text>
+                  <Text numberOfLines={2} style={styles.aiNotice}>
+                    {aiChatContent.header.aiNotice}
+                  </Text>
                   {/* <View style={styles.statusContainer}>
                     <View style={[styles.statusDot, hasSavedConversation && styles.statusDotActive]} />
                     <Text numberOfLines={2} style={styles.panelStatus}>
@@ -1026,6 +1029,12 @@ function sortConversations(conversations: AIChatConversation[]) {
   },
   disabledButton: {
     opacity: 0.55,
+  },
+  aiNotice: {
+    color: colors.textMuted,
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: '700',
   },
   errorText: {
     color: colors.clay,

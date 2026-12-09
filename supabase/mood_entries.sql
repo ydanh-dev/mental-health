@@ -42,3 +42,6 @@ on public.mood_entries
 for delete
 to authenticated
 using (auth.uid() = user_id);
+
+alter table public.mood_entries
+  add column if not exists is_crisis boolean not null default false;

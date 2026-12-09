@@ -1,5 +1,6 @@
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { crisisContacts } from '../data/crisis_contacts';
 import { colors, radius, spacing } from '../styles/theme';
 
 type CrisisSafetyBannerProps = {
@@ -20,20 +21,21 @@ export function CrisisSafetyBanner({ isVisible }: CrisisSafetyBannerProps) {
         </Text>
       </View>
       <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => Linking.openURL('tel:0963061414').catch(() => undefined)}
-          style={({ pressed }) => [styles.primaryAction, pressed && styles.actionPressed]}
-        >
-          <Text style={styles.primaryActionText}>Gọi Ngày Mai</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => Linking.openURL('tel:111').catch(() => undefined)}
-          style={({ pressed }) => [styles.secondaryAction, pressed && styles.actionPressed]}
-        >
-          <Text style={styles.secondaryActionText}>Gọi 111</Text>
-        </Pressable>
+        {crisisContacts.map((contact) => (
+          <Pressable
+            accessibilityRole="button"
+            key={contact.tel}
+            onPress={() => Linking.openURL(`tel:${contact.tel}`).catch(() => undefined)}
+            style={({ pressed }) => [
+              contact.primary ? styles.primaryAction : styles.secondaryAction,
+              pressed && styles.actionPressed,
+            ]}
+          >
+            <Text style={contact.primary ? styles.primaryActionText : styles.secondaryActionText}>
+              {contact.label}
+            </Text>
+          </Pressable>
+        ))}
       </View>
     </View>
   );

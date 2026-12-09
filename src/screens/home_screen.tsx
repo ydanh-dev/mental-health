@@ -20,7 +20,7 @@ function getStringMetadataValue(value: unknown) {
 }
 
 export function HomeScreen() {
-  const { signOut, user } = useAuth();
+  const { deleteAccount, signOut, user } = useAuth();
   const { addEntry, clearAll, entries } = useMoodHistory();
   const {
     complete: completeOnboarding,
@@ -82,6 +82,29 @@ export function HomeScreen() {
           },
           style: 'destructive',
           text: moodHistoryContent.clear.confirm,
+        },
+      ],
+    );
+  };
+
+  const confirmDeleteAccount = () => {
+    Alert.alert(
+      'Xoá tài khoản?',
+      'Toàn bộ tài khoản, lịch sử cảm xúc và các đoạn chat sẽ bị xoá vĩnh viễn, không khôi phục được.',
+      [
+        { style: 'cancel', text: 'Giữ lại' },
+        {
+          onPress: () => {
+            setIsProfileOpen(false);
+            deleteAccount().catch((deleteError) => {
+              Alert.alert(
+                'Chưa xoá được',
+                deleteError instanceof Error ? deleteError.message : 'Vui lòng thử lại sau.',
+              );
+            });
+          },
+          style: 'destructive',
+          text: 'Xoá vĩnh viễn',
         },
       ],
     );
@@ -191,6 +214,17 @@ export function HomeScreen() {
           >
             <Text style={styles.profileMenuActionText}>Rời khỏi thiết bị này</Text>
             <Text style={styles.profileMenuActionArrow}>→</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={confirmDeleteAccount}
+            style={({ pressed }) => [
+              styles.profileMenuAction,
+              pressed && styles.profileMenuActionPressed,
+            ]}
+          >
+            <Text style={styles.profileMenuActionText}>Xoá tài khoản và dữ liệu</Text>
+            <Text style={styles.profileMenuActionArrow}>×</Text>
           </Pressable>
         </View>
       )}
