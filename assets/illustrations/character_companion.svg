@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" fill="none">
+  <defs>
+    <clipPath id="cc_card"><rect width="360" height="280" rx="28"/></clipPath>
+    <linearGradient id="cc_sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D4EBE5"/>
+      <stop offset="1" stop-color="#FBE3D0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#cc_card)">
+    <rect width="360" height="280" fill="url(#cc_sky)"/>
+    <path d="M0 222c70-30 130-22 180-10s120 8 180-18v86H0z" fill="#A8D0C5"/>
+    <circle cx="248" cy="166" r="56" fill="#E9A97A" opacity=".14"/>
+    <circle cx="248" cy="166" r="38" fill="#E9A97A" opacity=".28"/>
+    <circle cx="248" cy="166" r="20" fill="#E9A97A"/>
+    <g transform="translate(122 232) scale(1.5)">
+      <path d="M-38 40C-38 -4 -24 -22 0 -22S38 -4 38 40Z" fill="#3D6B5E"/>
+      <rect x="-6" y="-34" width="12" height="16" rx="6" fill="#D9A27E"/>
+      <circle cx="-19" cy="-44" r="4.5" fill="#D9A27E"/>
+      <circle cx="19" cy="-44" r="4.5" fill="#D9A27E"/>
+      <ellipse cx="0" cy="-46" rx="20" ry="19" fill="#2B2623"/>
+      <circle cx="0" cy="-67" r="8" fill="#2B2623"/>
+    </g>
+    <path d="M0 254c78-34 138-18 196-8s112 6 164-18v88H0z" fill="#7BB5A5"/>
+    <path d="M0 280c88-24 150-10 210-2s104 0 150-12v40H0z" fill="#3D6B5E"/>
+    <circle cx="60" cy="62" r="3" fill="#FFFFFF"/>
+    <circle cx="306" cy="56" r="2.5" fill="#FFFFFF"/>
+    <circle cx="196" cy="84" r="2" fill="#FFFFFF" opacity=".8"/>
+  </g>
+</svg>

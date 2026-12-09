@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" fill="none">
+  <defs><clipPath id="checkin_card"><rect width="360" height="280" rx="28"/></clipPath></defs>
+  <g clip-path="url(#checkin_card)">
+  <rect width="360" height="280" rx="28" fill="#F6F4EE"/>
+  <path d="M40 222c60-8 150-40 280-138" stroke="#D4EBE5" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="64" cy="212" r="14" fill="#3D6B5E"/>
+  <circle cx="122" cy="184" r="17" fill="#5A9A8A"/>
+  <circle cx="180" cy="154" r="20" fill="#7BB5A5"/>
+  <circle cx="180" cy="154" r="32" stroke="#7BB5A5" stroke-width="3" opacity=".5"/>
+  <circle cx="238" cy="122" r="22" fill="#A8D0C5"/>
+  <circle cx="296" cy="88" r="26" fill="#E9A97A"/>
+  <circle cx="296" cy="88" r="40" fill="#E9A97A" opacity=".2"/>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" fill="none">
+  <defs><clipPath id="private_card"><rect width="360" height="280" rx="28"/></clipPath></defs>
+  <g clip-path="url(#private_card)">
+  <rect width="360" height="280" rx="28" fill="#F6F4EE"/>
+  <circle cx="180" cy="172" r="130" stroke="#D4EBE5" stroke-width="14"/>
+  <circle cx="180" cy="172" r="96" stroke="#A8D0C5" stroke-width="10" opacity=".7"/>
+  <path d="M150 132v-22a30 30 0 0 1 60 0v22" stroke="#5A9A8A" stroke-width="14" stroke-linecap="round"/>
+  <rect x="128" y="130" width="104" height="88" rx="22" fill="#3D6B5E"/>
+  <circle cx="180" cy="168" r="11" fill="#E9A97A"/>
+  <rect x="176" y="170" width="8" height="26" rx="4" fill="#E9A97A"/>
+  <circle cx="64" cy="64" r="3" fill="#7BB5A5"/>
+  <circle cx="302" cy="204" r="3" fill="#7BB5A5"/>
+  <circle cx="290" cy="60" r="2.5" fill="#A8D0C5"/>
+  </g>
+</svg>
