@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { motion, radii, space, type, useTheme } from '../styles/design_tokens';
+import { fonts, motion, radii, space, type, useTheme } from '../styles/design_tokens';
 
 type AppButtonProps = {
   disabled?: boolean;
@@ -77,6 +77,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
   },
   inactive: { opacity: 0.55 },
-  label: { fontWeight: '600' },
+  label: { fontFamily: fonts.semibold },
   row: { alignItems: 'center', flexDirection: 'row', gap: space.sm },
 });

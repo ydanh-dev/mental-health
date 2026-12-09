@@ -19,7 +19,7 @@ import { StepProgress } from '../components/step_progress';
 import { minorContacts } from '../data/crisis_contacts';
 import { profileSetupContent as content } from '../data/profile_setup_content';
 import type { UserProfile } from '../hooks/use_user_profile';
-import { motion, radii, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
+import { fonts, motion, radii, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
 import { normalizeDisplayName } from '../utils/display_name';
 
 export type Step = 'age' | 'minor' | 'name';
@@ -172,6 +172,6 @@ const styles = StyleSheet.create({
   copy: { gap: space.xs },
   progress: { alignItems: 'center', paddingTop: space.xs },
   // Không đặt lineHeight cho TextInput: trên iOS nó làm chữ lệch xuống so với giữa ô.
-  input: { borderRadius: radii.field, borderWidth: 1, fontSize: 16, height: 52, paddingHorizontal: space.md, paddingVertical: 0, textAlignVertical: 'center' },
+  input: { borderRadius: radii.field, borderWidth: 1, fontFamily: fonts.regular, fontSize: 16, height: 52, paddingHorizontal: space.md, paddingVertical: 0, textAlignVertical: 'center' },
   screen: { flex: 1 },
 });

@@ -11,7 +11,7 @@ export async function requestScreeningReflection(
 ) {
   try {
     return await requestGroqChatCompletion({
-      maxTokens: 220,
+      maxTokens: 600,
       messages: [
         {
           content: buildReflectionPrompt(answers, scores),

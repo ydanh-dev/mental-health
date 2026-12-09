@@ -1,20 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
 
+import { ScreenLoader } from './screen_loader';
 import { useAuth } from '../hooks/use_auth';
 import { useUserProfile, type UserProfile } from '../hooks/use_user_profile';
 import { ProfileSetupScreen } from '../screens/profile_setup_screen';
-import { useTheme } from '../styles/design_tokens';
 import { normalizeDisplayName } from '../utils/display_name';
 
 type ProfileGateProps = {
-  children: (profile: UserProfile) => ReactNode;
+  children: (profile: UserProfile, saveProfile: (profile: UserProfile) => Promise<void>) => ReactNode;
 };
 
 // Sau khi đăng nhập và đồng ý điều khoản: hỏi cách gọi và xác nhận 18+ một lần, rồi mới vào app.
 export function ProfileGate({ children }: ProfileGateProps) {
-  const { colors } = useTheme();
   const { signOut, user } = useAuth();
   const { isLoaded, profile, save } = useUserProfile(user?.id);
   const [minorFlag, setMinorFlag] = useState<boolean | null>(null);
@@ -35,7 +33,7 @@ export function ProfileGate({ children }: ProfileGateProps) {
   }, [minorKey]);
 
   if (!isLoaded || minorFlag === null) {
-    return <View style={{ backgroundColor: colors.canvas, flex: 1 }} />;
+    return <ScreenLoader />;
   }
 
   if (!profile) {
@@ -51,7 +49,7 @@ export function ProfileGate({ children }: ProfileGateProps) {
     );
   }
 
-  return <>{children(profile)}</>;
+  return <>{children(profile, save)}</>;
 }
 
 function getInitialName(metadata?: Record<string, unknown>) {

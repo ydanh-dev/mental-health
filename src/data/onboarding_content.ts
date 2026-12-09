@@ -5,7 +5,7 @@ export const onboardingContent = {
     back: 'Quay lại',
     finish: 'Xong rồi',
     next: 'Tiếp theo',
-    skip: 'Để sau',
+    skip: 'Bỏ qua',
   },
   intro: {
     eyebrow: 'Bắt đầu nhẹ thôi',

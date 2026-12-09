@@ -844,6 +844,11 @@
   dependencies:
     "@types/hammerjs" "^2.0.36"
 
+"@expo-google-fonts/be-vietnam-pro@^0.4.1":
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/be-vietnam-pro/-/be-vietnam-pro-0.4.1.tgz#95a36cd3c94b9b8096e0728e5655d087262a37fa"
+  integrity sha512-4o2bsqU1zcC6NZf5FRYB+7gE49waNWYOGc5c5qLfPgrSqqr61hS2Bz4TVPgxudO038tLydSyPxV8e79g8j5DpQ==
+
 "@expo/cli@^56.1.13":
   version "56.1.13"
   resolved "https://registry.npmjs.org/@expo/cli/-/cli-56.1.13.tgz"

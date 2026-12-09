@@ -54,14 +54,20 @@ export const space = { xs: 8, sm: 12, md: 16, lg: 24, xl: 32, xxl: 48, screen: 2
 
 export const radii = { card: 16, field: 12, pill: 999, sheet: 24 } as const;
 
-// Chữ thân tối thiểu 16pt, lineHeight >= 1.45x để không cắt dấu tiếng Việt. Weight chỉ 400, 500, 600.
+export const fonts = {
+  medium: 'BeVietnamPro_500Medium',
+  regular: 'BeVietnamPro_400Regular',
+  semibold: 'BeVietnamPro_600SemiBold',
+} as const;
+
+// Chữ thân tối thiểu 16pt, lineHeight >= 1.45x để không cắt dấu tiếng Việt. Be Vietnam Pro có sẵn 3 độ đậm nên không đặt fontWeight.
 export const type = {
-  body: { fontSize: 16, fontWeight: '400', lineHeight: 24 },
-  callout: { fontSize: 15, fontWeight: '400', lineHeight: 22 },
-  caption: { fontSize: 13, fontWeight: '500', lineHeight: 19 },
-  display: { fontSize: 32, fontWeight: '600', lineHeight: 42 },
-  headline: { fontSize: 18, fontWeight: '600', lineHeight: 26 },
-  title: { fontSize: 24, fontWeight: '600', lineHeight: 32 },
+  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
+  callout: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
+  caption: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 19 },
+  display: { fontFamily: fonts.semibold, fontSize: 32, lineHeight: 42 },
+  headline: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 26 },
+  title: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 32 },
 } as const;
 
 export const motion = {

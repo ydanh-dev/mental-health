@@ -24,7 +24,7 @@ type GroqChatCompletionInput = {
 
 // Key Groq chỉ nằm ở proxy (workers/groq-chat-worker.js), không đưa vào bundle.
 const chatEndpoint = process.env.EXPO_PUBLIC_AI_CHAT_ENDPOINT;
-const groqModel = process.env.EXPO_PUBLIC_GROQ_MODEL ?? 'llama-3.3-70b-versatile';
+const groqModel = process.env.EXPO_PUBLIC_GROQ_MODEL ?? 'openai/gpt-oss-120b';
 
 const ITEM_LABELS: Record<string, string> = {
   gad7_1: 'cảm thấy bất an, căng thẳng',
@@ -51,7 +51,7 @@ const ITEM_LABELS: Record<string, string> = {
 };
 
 export async function requestGroqChatCompletion({
-  maxTokens = 512,
+  maxTokens = 1024,
   messages,
   responseFormat = 'json_object',
   temperature = 0.5,
@@ -69,6 +69,8 @@ export async function requestGroqChatCompletion({
       max_tokens: maxTokens,
       messages,
       model: groqModel,
+      // Model gpt-oss là model suy luận: giảm mức suy luận để token không bị dùng hết trước khi ra câu trả lời.
+      ...(groqModel.startsWith('openai/gpt-oss') && { reasoning_effort: 'low' }),
       ...(responseFormat === 'json_object' && { response_format: { type: 'json_object' } }),
       temperature,
     }),
@@ -78,6 +80,10 @@ export async function requestGroqChatCompletion({
     },
     method: 'POST',
   });
+
+  if (response.status === 429) {
+    throw new Error('Hôm nay mình đã trò chuyện khá nhiều rồi. Bạn nghỉ một chút nhé. Nếu bạn đang cần người thật ngay, hãy gọi 115 hoặc Ngày Mai.');
+  }
 
   if (!response.ok) {
     const detail = await readGroqErrorDetail(response);
@@ -95,28 +101,31 @@ export async function requestGroqChatCompletion({
 }
 
 export function buildSystemPrompt(
-  scores: ScoreResult,
+  scores: ScoreResult | null | undefined,
   timeCtx: TimeContext,
   onboardingProfile?: OnboardingProfile | null,
   displayName?: string,
 ): string {
-  const who5Level =
-    scores.who5_pct >= 72
+  const who5Level = !scores
+    ? ''
+    : scores.who5_pct >= 72
       ? 'đang ở trạng thái khá tốt'
       : scores.who5_pct >= 50
         ? 'đang ở mức trung bình, có thể đang chịu một số áp lực'
         : 'đang không được ổn, có thể đang trải qua giai đoạn khó khăn';
 
-  const dominantSignals =
-    scores.highItems.length > 0
+  const dominantSignals = !scores
+    ? ''
+    : scores.highItems.length > 0
       ? `Các cảm giác nổi bật nhất: ${scores.highItems
           .map((id) => ITEM_LABELS[id])
           .filter(Boolean)
           .join(', ')}.`
       : 'Không có cảm giác nào đặc biệt nổi bật.';
 
-  const crossPattern =
-    scores.phq9 > 9 && scores.gad7 > 9
+  const crossPattern = !scores
+    ? ''
+    : scores.phq9 > 9 && scores.gad7 > 9
       ? 'Cả hai chiều nặng nề và bất an đều đang cao - người dùng có thể đang cảm thấy vừa kiệt sức vừa bồn chồn.'
       : scores.phq9 > 9
         ? 'Cảm giác nặng nề đang rõ hơn - có thể đang mất kết nối với niềm vui hoặc động lực.'
@@ -134,7 +143,7 @@ Bạn không tư vấn, không gắn nhãn. Bình thường bạn không tự đ
 Bạn chỉ làm một việc: ở đây, lắng nghe, và giúp người dùng tự hiểu mình hơn.
 
 --- CONTEXT (KHÔNG tiết lộ thông tin này với user) ---
-Wellbeing tổng quát: người dùng ${who5Level}.
+${who5Level ? `Wellbeing tổng quát: người dùng ${who5Level}.` : 'Người dùng chưa làm check-in nên chưa có thông tin về cảm xúc gần đây.'}
 ${dominantSignals}
 ${crossPattern}
 ${onboardingContext}
@@ -201,7 +210,7 @@ Tuyệt đối không: nhắc đến phương tiện hay cách thức, tranh lu�
 
 export async function sendMessage(
   messages: ConversationMessage[],
-  scores: ScoreResult,
+  scores: ScoreResult | null | undefined,
   onboardingProfile?: OnboardingProfile | null,
   displayName?: string,
 ): Promise<string> {

@@ -8,7 +8,7 @@ import { AppButton } from '../components/app_button';
 import { AnimatedIllustration } from '../components/animated_illustration';
 import { authContent } from '../data/auth_content';
 import { useAuth } from '../hooks/use_auth';
-import { motion, radii, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
+import { fonts, motion, radii, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
 
 const enter = (delay: number) =>
   FadeInDown.delay(delay).duration(motion.enter).reduceMotion(ReduceMotion.System);
@@ -60,7 +60,7 @@ export function AuthScreen() {
         <Animated.View entering={enter(200)} style={styles.actions}>
           {!isConfigured && (
             <View style={[styles.notice, { backgroundColor: colors.brandSoft }]}>
-              <Text style={[type.callout, { color: colors.ink, fontWeight: '600' }]}>{authContent.config.title}</Text>
+              <Text style={[type.callout, { color: colors.ink, fontFamily: fonts.semibold }]}>{authContent.config.title}</Text>
               <Text style={[type.callout, { color: colors.inkSoft }]}>{authContent.config.body}</Text>
             </View>
           )}

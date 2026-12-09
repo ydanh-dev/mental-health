@@ -58,6 +58,10 @@ function buildInitialAIChatMessage(
     return "Mình ở đây để lắng nghe. Khi bạn hoàn thành phần câu hỏi, mình sẽ hiểu hơn để đi cùng bạn.";
   }
 
+  if (scores.isCrisis) {
+    return "Mình đã đọc phần vừa rồi. Có vẻ có điều gì đó đang rất nặng trong lòng bạn. Bạn không cần giải thích hết đâu, cứ kể từ chỗ khó nhất lúc này, mình ở đây.";
+  }
+
   if (scores.needsDeepScreen) {
     const mixedPattern = scores.phq9 > 9 && scores.gad7 > 9;
 

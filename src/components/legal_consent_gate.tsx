@@ -6,6 +6,7 @@ import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { AnimatedIllustration } from './animated_illustration';
 import { AppButton } from './app_button';
 import { CONSENT_VERSION, consentContent as content } from '../data/consent_content';
+import { ScreenLoader } from './screen_loader';
 import { useAuth } from '../hooks/use_auth';
 import { getSupabaseClient, isSupabaseConfigured } from '../services/supabase';
 import { motion, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
@@ -63,7 +64,7 @@ export function LegalConsentGate({ children }: LegalConsentGateProps) {
   };
 
   if (!isLoaded) {
-    return <View style={[styles.screen, { backgroundColor: colors.canvas }]} />;
+    return <ScreenLoader />;
   }
 
   if (hasAccepted) {
