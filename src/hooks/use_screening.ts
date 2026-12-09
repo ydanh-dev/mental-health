@@ -133,6 +133,35 @@ export function useScreening() {
     });
   };
 
+  // Quay lại câu trước: bỏ đáp án của câu đã trả lời gần nhất rồi tính lại cờ và điểm.
+  const goBack = () => {
+    setState((current) => {
+      const answered = buildQueue(instruments, current).filter((item) => current.answers[item.question.id]);
+      const last = answered[answered.length - 1];
+
+      if (!last) {
+        return current;
+      }
+
+      const { [last.question.id]: _removed, ...answers } = current.answers;
+      const scoreResult = calculateScores(answers);
+
+      return {
+        ...current,
+        answers,
+        currentInstrument: last.instrument.id,
+        currentQuestionIndex: last.questionIndex,
+        flags: { isCrisis: scoreResult.isCrisis, needsDeepScreening: scoreResult.needsDeepScreen },
+        scores: {
+          gad7: scoreResult.gad7,
+          phq9: scoreResult.phq9,
+          who5: scoreResult.who5_raw,
+          who5_percentage: scoreResult.who5_pct,
+        },
+      };
+    });
+  };
+
   const reset = () => {
     setState(initialState);
   };
@@ -142,6 +171,7 @@ export function useScreening() {
     answeredCount,
     currentItem,
     data: screeningData,
+    goBack,
     queue,
     reset,
     state,

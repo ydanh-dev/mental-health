@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { AmbientGlow } from '../components/ambient_glow';
 import { AppButton } from '../components/app_button';
+import { SegmentedControl } from '../components/segmented_control';
 import { settingsContent as content } from '../data/today_content';
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
+import { useThemePreference } from '../styles/theme_preference';
 import { normalizeDisplayName } from '../utils/display_name';
 
 type SettingsScreenProps = {
@@ -28,6 +31,7 @@ export function SettingsScreen({
   const { colors } = useTheme();
   const [name, setName] = useState(displayName ?? '');
   const [saved, setSaved] = useState(false);
+  const { preference, setPreference } = useThemePreference();
 
   const save = async () => {
     await onSaveName(normalizeDisplayName(name) || null);
@@ -48,7 +52,9 @@ export function SettingsScreen({
   };
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.canvas }]}>
+    <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
+      <AmbientGlow />
+      <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.screen}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <Text accessibilityRole="header" style={[type.title, { color: colors.ink }]}>{content.title}</Text>
@@ -72,6 +78,20 @@ export function SettingsScreen({
             <AppButton label={saved ? content.nameSaved : content.nameSave} onPress={save} variant="secondary" />
           </View>
 
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            <Text style={[type.body, { color: colors.ink, fontFamily: fonts.semibold }]}>{content.appearance}</Text>
+            <SegmentedControl
+              label={content.appearance}
+              onChange={setPreference}
+              options={[
+                { label: content.appearanceLight, value: 'light' },
+                { label: content.appearanceSystem, value: 'system' },
+                { label: content.appearanceDark, value: 'dark' },
+              ]}
+              value={preference}
+            />
+          </View>
+
           <Text style={[type.callout, { color: colors.inkSoft }]}>{content.about}</Text>
 
           <View style={styles.actions}>
@@ -92,7 +112,8 @@ export function SettingsScreen({
           <AppButton label={content.close} onPress={onClose} />
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 

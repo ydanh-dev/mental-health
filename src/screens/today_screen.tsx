@@ -1,4 +1,4 @@
-import { Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text } from 'react-native';
+import { Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 import { AppButton } from '../components/app_button';
@@ -28,7 +28,9 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
   const initial = (displayName?.trim().charAt(0) || 'S').toUpperCase();
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.canvas }]}>
+    <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
+      <MoodSun label={latest ? content.sun(latest.who5_pct) : content.empty} level={latest ? latest.who5_pct / 100 : 0.5} />
+      <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Animated.View entering={enter(0)} style={styles.header}>
           <Text accessibilityRole="header" style={[type.title, styles.greeting, { color: colors.ink }]}>
@@ -44,12 +46,7 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
           </Pressable>
         </Animated.View>
 
-        <Animated.View entering={enter(100)}>
-          <MoodSun
-            label={latest ? content.sun(latest.who5_pct) : content.empty}
-            level={latest ? latest.who5_pct / 100 : 0.5}
-          />
-        </Animated.View>
+        <View style={styles.sunSpace} />
 
         <Animated.View entering={enter(180)} style={styles.copy}>
           <Text style={[type.headline, { color: colors.ink }]}>{latest ? content.sun(latest.who5_pct) : content.empty}</Text>
@@ -65,7 +62,8 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
           <AppButton label={content.breathe} onPress={onBreathe} variant="secondary" />
         </Animated.View>
       </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -82,4 +80,5 @@ const styles = StyleSheet.create({
   greeting: { flex: 1 },
   header: { alignItems: 'center', flexDirection: 'row', gap: space.sm, justifyContent: 'space-between' },
   screen: { flex: 1 },
+  sunSpace: { height: 180 },
 });

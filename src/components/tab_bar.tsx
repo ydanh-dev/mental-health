@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
@@ -21,28 +22,43 @@ export function TabBar({ active, onChange }: TabBarProps) {
   const { colors } = useTheme();
 
   return (
-    <View style={[styles.bar, { backgroundColor: colors.surface }]}>
-      {tabs.map((tab) => {
-        const isActive = tab.key === active;
-        const tint = isActive ? colors.brand : colors.inkSoft;
+    <View style={styles.wrap}>
+      <View style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        {tabs.map((tab) => {
+          const isActive = tab.key === active;
+          const tint = isActive ? colors.brand : colors.inkSoft;
 
-        return (
-          <Pressable
-            accessibilityLabel={tab.label}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
-            key={tab.key}
-            onPress={() => {
-              Haptics.selectionAsync().catch(() => undefined);
-              onChange(tab.key);
-            }}
-            style={[styles.tab, isActive && { backgroundColor: colors.brandSoft }]}
-          >
-            <TabIcon color={tint} name={tab.key} />
-            <Text style={[type.caption, { color: tint, fontFamily: isActive ? fonts.semibold : fonts.medium }]}>{tab.label}</Text>
-          </Pressable>
-        );
-      })}
+          return (
+            <Animated.View
+              key={tab.key}
+              layout={LinearTransition.duration(240).reduceMotion(ReduceMotion.System)}
+              style={[styles.item, { flexGrow: isActive ? 2.2 : 1 }]}
+            >
+              <Pressable
+                accessibilityLabel={tab.label}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => undefined);
+                  onChange(tab.key);
+                }}
+                style={[styles.tab, isActive && { backgroundColor: colors.brandSoft }]}
+              >
+                <TabIcon color={tint} name={tab.key} />
+                {isActive ? (
+                  <Animated.Text
+                    entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)}
+                    numberOfLines={1}
+                    style={[type.caption, { color: colors.brand, fontFamily: fonts.semibold }]}
+                  >
+                    {tab.label}
+                  </Animated.Text>
+                ) : null}
+              </Pressable>
+            </Animated.View>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -72,18 +88,27 @@ function TabIcon({ color, name }: { color: string; name: TabKey }) {
 
 const styles = StyleSheet.create({
   bar: {
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
-    elevation: 8,
+    alignItems: 'center',
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    elevation: 10,
+    flexDirection: 'row',
+    gap: 4,
+    padding: 6,
+    shadowColor: '#1F2A27',
+    shadowOffset: { height: 8, width: 0 },
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
+  },
+  item: { flexBasis: 0 },
+  tab: {
+    alignItems: 'center',
+    borderRadius: radii.pill,
     flexDirection: 'row',
     gap: space.xs,
-    paddingBottom: space.md,
+    height: 52,
+    justifyContent: 'center',
     paddingHorizontal: space.sm,
-    paddingTop: space.xs,
-    shadowColor: '#1F2A27',
-    shadowOffset: { height: -4, width: 0 },
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
   },
-  tab: { alignItems: 'center', borderRadius: radii.card, flex: 1, gap: 2, minHeight: 56, justifyContent: 'center', paddingVertical: 6 },
+  wrap: { paddingBottom: space.lg + 4, paddingHorizontal: space.screen, paddingTop: space.xs },
 });

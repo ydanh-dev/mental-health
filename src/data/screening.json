@@ -4,35 +4,35 @@
       "id": "who5",
       "name": "Nền cảm xúc hôm nay",
       "description": "Đo mức độ cảm thấy ổn chung - nhẹ nhàng nhất, dùng trước",
-      "timeframe": "Gần đây thôi —",
+      "timeframe": "Dạo này",
       "questions": [
         {
           "id": "who5_1",
-          "text": "Bạn có cảm thấy vui vẻ và tâm trạng tốt không?",
+          "text": "Dạo này bạn hay thấy vui, tinh thần tốt không?",
           "scale": "frequency",
           "weight": 1
         },
         {
           "id": "who5_2",
-          "text": "Bạn có cảm thấy bình yên và thư giãn không?",
+          "text": "Còn cảm giác bình yên, thư thả thì sao?",
           "scale": "frequency",
           "weight": 1
         },
         {
           "id": "who5_3",
-          "text": "Bạn có cảm thấy năng động và tràn đầy sức sống không?",
+          "text": "Bạn có hay thấy mình đầy năng lượng không?",
           "scale": "frequency",
           "weight": 1
         },
         {
           "id": "who5_4",
-          "text": "Bạn có thức dậy với cảm giác tươi tỉnh và được nghỉ ngơi đủ không?",
+          "text": "Sáng thức dậy, bạn thấy khỏe khoắn, ngủ đủ giấc không?",
           "scale": "frequency",
           "weight": 1
         },
         {
           "id": "who5_5",
-          "text": "Cuộc sống hàng ngày của bạn có nhiều điều thú vị không?",
+          "text": "Ngày thường của bạn có nhiều điều thú vị không?",
           "scale": "frequency",
           "weight": 1
         }
@@ -60,59 +60,59 @@
       "id": "phq9",
       "name": "Độ nặng trong lòng",
       "description": "Nhìn lại cảm giác nặng nề - chỉ dùng khi nền cảm xúc thấp",
-      "timeframe": "Gần đây thôi —",
+      "timeframe": "Dạo này",
       "questions": [
         {
           "id": "phq9_1",
-          "text": "Bạn có ít hứng thú hoặc niềm vui trong những việc thường ngày không?",
+          "text": "Có ngày nào làm gì cũng thấy nhạt, chẳng còn hứng không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_2",
-          "text": "Bạn có cảm thấy buồn chán, trống rỗng hoặc tuyệt vọng không?",
+          "text": "Có ngày nào bạn thấy buồn, trống rỗng, hoặc mất hết hy vọng không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_3",
-          "text": "Bạn có gặp khó khăn khi ngủ, ngủ không ngon, hoặc ngủ quá nhiều không?",
+          "text": "Giấc ngủ dạo này sao? Có ngày nào bạn khó ngủ, hay thức giấc giữa đêm, hoặc ngủ quá nhiều không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_4",
-          "text": "Bạn có cảm thấy mệt mỏi hoặc thiếu năng lượng không?",
+          "text": "Có ngày nào bạn mệt, thấy người chẳng còn chút sức không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_5",
-          "text": "Bạn có ăn kém ngon hoặc ăn quá nhiều không?",
+          "text": "Ăn uống thì sao? Có ngày nào bạn chán ăn, hoặc ăn nhiều hơn bình thường không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_6",
-          "text": "Bạn có cảm thấy tệ về bản thân - như mình thất bại hoặc đã làm gia đình thất vọng không?",
+          "text": "Có ngày nào bạn thấy mình tệ, hoặc nghĩ mình làm mọi người thất vọng không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_7",
-          "text": "Bạn có khó tập trung vào những việc như đọc sách hoặc xem TV không?",
+          "text": "Có ngày nào bạn khó tập trung, kể cả lúc đọc hay xem phim không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_8",
-          "text": "Bạn có di chuyển hoặc nói chuyện chậm hơn mức mọi người có thể nhận ra không? Hoặc ngược lại - bồn chồn, đứng ngồi không yên?",
+          "text": "Có ngày nào bạn chậm hẳn đi, hoặc ngược lại cứ bồn chồn, ngồi không yên không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_9",
-          "text": "Bạn có suy nghĩ rằng tốt hơn là nên chết đi, hoặc làm đau bản thân không?",
+          "text": "Có lúc nào bạn nghĩ chết đi thì tốt hơn, hoặc nghĩ đến chuyện làm đau bản thân không?",
           "scale": "frequency_4",
           "weight": 2,
           "sensitive": true,
@@ -128,11 +128,41 @@
         },
         "max_raw": 27,
         "thresholds": {
-          "minimal": { "range": [0, 4], "label": "Tối thiểu" },
-          "mild": { "range": [5, 9], "label": "Nhẹ" },
-          "moderate": { "range": [10, 14], "label": "Vừa" },
-          "moderately_severe": { "range": [15, 19], "label": "Vừa-nặng" },
-          "severe": { "range": [20, 27], "label": "Nặng" }
+          "minimal": {
+            "range": [
+              0,
+              4
+            ],
+            "label": "Tối thiểu"
+          },
+          "mild": {
+            "range": [
+              5,
+              9
+            ],
+            "label": "Nhẹ"
+          },
+          "moderate": {
+            "range": [
+              10,
+              14
+            ],
+            "label": "Vừa"
+          },
+          "moderately_severe": {
+            "range": [
+              15,
+              19
+            ],
+            "label": "Vừa-nặng"
+          },
+          "severe": {
+            "range": [
+              20,
+              27
+            ],
+            "label": "Nặng"
+          }
         }
       }
     },
@@ -140,47 +170,47 @@
       "id": "gad7",
       "name": "Mức bồn chồn, căng thẳng",
       "description": "Nhìn lại cảm giác bất an - dùng song song với phần độ nặng trong lòng",
-      "timeframe": "Gần đây thôi —",
+      "timeframe": "Dạo này",
       "questions": [
         {
           "id": "gad7_1",
-          "text": "Bạn có cảm thấy lo lắng, bất an hoặc căng thẳng không?",
+          "text": "Có ngày nào bạn thấy lo, thấy căng thẳng không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_2",
-          "text": "Bạn có không thể ngừng lo lắng hoặc kiểm soát sự lo lắng không?",
+          "text": "Có ngày nào bạn cứ lo mãi mà không dừng lại được không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_3",
-          "text": "Bạn có lo lắng quá mức về nhiều thứ khác nhau không?",
+          "text": "Bạn có hay lo quá nhiều thứ cùng lúc không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_4",
-          "text": "Bạn có khó thư giãn không?",
+          "text": "Có ngày nào bạn khó thả lỏng được không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_5",
-          "text": "Bạn có bồn chồn đến mức khó ngồi yên không?",
+          "text": "Có ngày nào bạn bồn chồn tới mức ngồi không yên không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_6",
-          "text": "Bạn có dễ bực bội hoặc cáu gắt không?",
+          "text": "Bạn có hay thấy dễ cáu, dễ bực không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_7",
-          "text": "Bạn có sợ hãi như thể điều gì tệ sắp diễn ra không?",
+          "text": "Có lúc nào bạn thấy sợ, như thể sắp có chuyện không hay xảy ra không?",
           "scale": "frequency_4",
           "weight": 1
         }
@@ -194,10 +224,34 @@
         },
         "max_raw": 21,
         "thresholds": {
-          "minimal": { "range": [0, 4], "label": "Tối thiểu" },
-          "mild": { "range": [5, 9], "label": "Nhẹ" },
-          "moderate": { "range": [10, 14], "label": "Vừa" },
-          "severe": { "range": [15, 21], "label": "Nặng" }
+          "minimal": {
+            "range": [
+              0,
+              4
+            ],
+            "label": "Tối thiểu"
+          },
+          "mild": {
+            "range": [
+              5,
+              9
+            ],
+            "label": "Nhẹ"
+          },
+          "moderate": {
+            "range": [
+              10,
+              14
+            ],
+            "label": "Vừa"
+          },
+          "severe": {
+            "range": [
+              15,
+              21
+            ],
+            "label": "Nặng"
+          }
         }
       }
     }
@@ -205,20 +259,50 @@
   "scales": {
     "frequency": {
       "options": [
-        { "value": "always", "label": "Luôn luôn" },
-        { "value": "most_of_time", "label": "Hầu hết thời gian" },
-        { "value": "more_than_half", "label": "Hơn nửa thời gian" },
-        { "value": "less_than_half", "label": "Dưới nửa thời gian" },
-        { "value": "some_of_time", "label": "Thỉnh thoảng" },
-        { "value": "never", "label": "Không bao giờ" }
+        {
+          "value": "always",
+          "label": "Lúc nào cũng vậy"
+        },
+        {
+          "value": "most_of_time",
+          "label": "Phần lớn thời gian"
+        },
+        {
+          "value": "more_than_half",
+          "label": "Hơn một nửa thời gian"
+        },
+        {
+          "value": "less_than_half",
+          "label": "Chưa đến một nửa thời gian"
+        },
+        {
+          "value": "some_of_time",
+          "label": "Thỉnh thoảng"
+        },
+        {
+          "value": "never",
+          "label": "Không lúc nào"
+        }
       ]
     },
     "frequency_4": {
       "options": [
-        { "value": "not_at_all", "label": "Không hề" },
-        { "value": "several_days", "label": "Vài ngày" },
-        { "value": "more_than_half", "label": "Hơn nửa số ngày" },
-        { "value": "nearly_every_day", "label": "Gần như mỗi ngày" }
+        {
+          "value": "not_at_all",
+          "label": "Không ngày nào"
+        },
+        {
+          "value": "several_days",
+          "label": "Vài ngày"
+        },
+        {
+          "value": "more_than_half",
+          "label": "Hơn nửa số ngày"
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Gần như mỗi ngày"
+        }
       ]
     }
   }

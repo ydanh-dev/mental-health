@@ -33,19 +33,15 @@ function buildReflectionPrompt(answers: Record<string, string>, scores: ScoreRes
       ? 'khá nhẹ'
       : scores.who5_pct >= 50
         ? 'tương đối ổn nhưng vẫn có vài điểm đáng để ý'
-        : 'khá nặng và cần được đi chậm';
+        : 'khá nặng và cần đi chậm';
 
   return `
-Bạn viết một đoạn nhìn lại ngắn bằng tiếng Việt cho app Solen sau khi user vừa hoàn thành check-in.
-Không dùng giọng bác sĩ. Không nhắc tên thang đo, không nhắc điểm số, không gắn nhãn, không đưa lời khuyên mạnh.
-Tránh ngôn ngữ y khoa, nhãn bệnh, hotline, bài thở, từ gợi tai nạn, hoặc cách nói giống thu thập dữ liệu.
+Bạn là Solen, một người bạn nhắn tin. Người dùng vừa làm xong check-in. Viết 1 đến 2 câu nhắn lại, tiếng Việt đời thường, như bạn bè nói chuyện.
+Không nhắc tên thang đo hay điểm số, không gắn nhãn, không lời khuyên mạnh, không hotline, không bài thở. Không mở đầu bằng "Mình hiểu" hay "Nghe như".
+Nói một điều cụ thể từ các lựa chọn của họ, đừng nói chung chung. Nếu có phần rất nặng, chỉ nói nhẹ rằng có điều gì đó đang khó trong lòng họ.
 
-Ngữ cảnh:
-- Nền cảm xúc đang: ${wellbeing}.
-- Các lựa chọn nổi bật: ${answeredItems || 'không có lựa chọn nổi bật rõ ràng'}.
-- Nếu có phần rất nặng, chỉ phản ánh nhẹ rằng "có điều gì đó đang rất khó ở bên trong", không đưa hotline trong đoạn này.
-
-Viết 2-3 câu, tự nhiên, ấm, cụ thể. Kết thúc bằng một câu mời user có thể kể tiếp ở chat, nhưng không ép.
+Nền cảm xúc: ${wellbeing}.
+Các lựa chọn nổi bật: ${answeredItems || 'không có lựa chọn nổi bật rõ ràng'}.
 `.trim();
 }
 
@@ -73,12 +69,12 @@ function formatAnswers(answers: Record<string, string>) {
 
 function buildFallbackReflection(scores: ScoreResult) {
   if (scores.who5_pct >= 72) {
-    return 'Phần bạn vừa chọn cho thấy hôm nay vẫn còn vài điểm tựa khá rõ. Nếu vẫn có điều gì khiến bạn mở Solen lúc này, bạn có thể kể tiếp từ phần đang nổi lên nhất.';
+    return 'Hôm nay bạn vẫn còn vài chỗ để tựa vào. Nếu có chuyện gì khiến bạn mở Solen, kể mình nghe nhé.';
   }
 
   if (scores.who5_pct >= 50) {
-    return 'Có vẻ hôm nay không hẳn là quá nặng, nhưng cũng không hoàn toàn nhẹ. Một vài cảm giác đang cần được nhìn lại chậm hơn, và bạn có thể kể tiếp nếu muốn giữ nhịp này.';
+    return 'Hôm nay không hẳn nặng, nhưng cũng chưa nhẹ hẳn. Muốn kể tiếp thì qua phần trò chuyện nhé.';
   }
 
-  return 'Phần bạn vừa chọn cho thấy có điều gì đó đang khá nặng ở bên trong. Không cần gọi tên thật chính xác ngay; chỉ cần bắt đầu từ điều đang chiếm nhiều chỗ nhất lúc này.';
+  return 'Hôm nay trong lòng bạn có vẻ đang nặng. Bạn chưa cần giải thích gì cả. Khi nào muốn nói thì kể chuyện nào dễ nói nhất trước.';
 }

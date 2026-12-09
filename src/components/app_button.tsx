@@ -11,10 +11,11 @@ type AppButtonProps = {
   label: string;
   loading?: boolean;
   onPress: () => void;
+  size?: 'regular' | 'small';
   variant?: 'ghost' | 'primary' | 'secondary';
 };
 
-export function AppButton({ disabled = false, icon, label, loading = false, onPress, variant = 'primary' }: AppButtonProps) {
+export function AppButton({ disabled = false, icon, label, loading = false, onPress, size = 'regular', variant = 'primary' }: AppButtonProps) {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
@@ -50,6 +51,7 @@ export function AppButton({ disabled = false, icon, label, loading = false, onPr
         onPressOut={handlePressOut}
         style={[
           styles.base,
+          size === 'small' && styles.small,
           isPrimary && { backgroundColor: colors.brand },
           variant === 'secondary' && { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 },
         ]}
@@ -77,6 +79,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
   },
   inactive: { opacity: 0.55 },
+  small: { minHeight: 44, paddingVertical: 6 },
   label: { fontFamily: fonts.semibold },
   row: { alignItems: 'center', flexDirection: 'row', gap: space.sm },
 });

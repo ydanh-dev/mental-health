@@ -5,26 +5,35 @@ import {
   useFonts,
 } from '@expo-google-fonts/be-vietnam-pro';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AppShell } from './src/components/app_shell';
 import { LegalConsentGate } from './src/components/legal_consent_gate';
 import { OnboardingGate } from './src/components/onboarding_gate';
 import { ProfileGate } from './src/components/profile_gate';
 import { AuthProvider, useAuth } from './src/hooks/use_auth';
+import { restoreThemePreference } from './src/styles/theme_preference';
 import { AuthScreen } from './src/screens/auth_screen';
 
 export default function App() {
   const [fontsLoaded] = useFonts({ BeVietnamPro_400Regular, BeVietnamPro_500Medium, BeVietnamPro_600SemiBold });
+
+  useEffect(() => {
+    restoreThemePreference();
+  }, []);
 
   if (!fontsLoaded) {
     return null;
   }
 
   return (
-    <AuthProvider>
-      <StatusBar style="auto" />
-      <AppContent />
-    </AuthProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AuthProvider>
+        <StatusBar style="auto" />
+        <AppContent />
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }
 
