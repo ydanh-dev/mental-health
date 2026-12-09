@@ -3,11 +3,10 @@ main = "workers/groq-chat-worker.js"
 compatibility_date = "2026-05-30"
 
 [vars]
-SUPABASE_URL = "https://your-project.supabase.co"
-SUPABASE_ANON_KEY = "your-public-anon-key"
+SUPABASE_URL = "https://wbewmkmzwpcdldwukxfy.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndiZXdta216d3BjZGxkd3VreGZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxMTIwNTAsImV4cCI6MjA5NTY4ODA1MH0.IKDGAi3Ml5L75TEUZozjCMb-daZs4aHdmp0IJuSrovc"
 
 [observability]
 enabled = true
 
-[secrets]
-required = ["GROQ_API_KEY"]
+# GROQ_API_KEY: đặt sau khi deploy bằng `wrangler secret put GROQ_API_KEY -c wrangler.groq-chat.toml`

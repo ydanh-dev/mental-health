@@ -98,6 +98,7 @@ export function buildSystemPrompt(
   scores: ScoreResult,
   timeCtx: TimeContext,
   onboardingProfile?: OnboardingProfile | null,
+  displayName?: string,
 ): string {
   const who5Level =
     scores.who5_pct >= 72
@@ -123,6 +124,9 @@ export function buildSystemPrompt(
           ? 'Sự bất an đang rõ hơn - có thể đang vòng quanh suy nghĩ và khó buông.'
           : '';
   const onboardingContext = describeOnboardingProfile(onboardingProfile);
+  const nameContext = displayName
+    ? `Người dùng muốn được gọi là "${displayName}". Thỉnh thoảng gọi tên một cách tự nhiên, không lặp lại ở mọi tin nhắn.`
+    : '';
 
   return `
 Bạn là một người bạn thân thiết, ấm áp, và biết lắng nghe - không phải chuyên gia tâm lý.
@@ -134,6 +138,7 @@ Wellbeing tổng quát: người dùng ${who5Level}.
 ${dominantSignals}
 ${crossPattern}
 ${onboardingContext}
+${nameContext}
 Thời điểm mở Solen: ${timeCtx.note}
 ${timeCtx.isOffHours ? 'Đây là giờ bất thường - người dùng có thể đang rất cần được lắng nghe. Hãy chậm lại, không hỏi nhiều.' : ''}
 ------------------------------------------------------
@@ -198,6 +203,7 @@ export async function sendMessage(
   messages: ConversationMessage[],
   scores: ScoreResult,
   onboardingProfile?: OnboardingProfile | null,
+  displayName?: string,
 ): Promise<string> {
   // Chỉ xét vài tin gần nhất để cả cuộc chat không bị kẹt ở chế độ khủng hoảng mãi.
   const isCrisis = messages
@@ -205,7 +211,7 @@ export async function sendMessage(
     .some(({ content, role }) => role === 'user' && containsCrisisLanguage(content));
   const systemPrompt = isCrisis
     ? buildCrisisSystemPrompt()
-    : buildSystemPrompt(scores, getTimeContext(), onboardingProfile);
+    : buildSystemPrompt(scores, getTimeContext(), onboardingProfile, displayName);
 
   return requestGroqChatCompletion({
     messages: [

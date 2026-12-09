@@ -17,6 +17,7 @@ export async function requestAIChat(
   messages: AIChatMessage[],
   scores?: ScoreResult | null,
   onboardingProfile?: OnboardingProfile | null,
+  displayName?: string,
 ): Promise<AIChatResponse> {
   if (!scores) {
     throw new Error("Bạn cần hoàn thành phần câu hỏi trước khi trò chuyện.");
@@ -29,6 +30,7 @@ export async function requestAIChat(
     })),
     scores,
     onboardingProfile,
+    displayName,
   );
 
   return {
