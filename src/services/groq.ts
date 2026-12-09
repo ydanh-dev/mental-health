@@ -1,7 +1,9 @@
 import type { ScoreResult } from '../hooks/use_scoring';
 import { describeOnboardingProfile } from '../data/onboarding_content';
 import type { OnboardingProfile } from '../types/onboarding';
+import { containsCrisisLanguage } from '../utils/crisis_detection';
 import { getTimeContext, type TimeContext } from '../utils/time_context';
+import { getSupabaseClient, isSupabaseConfigured } from './supabase';
 
 export type GroqChatMessage = {
   content: string;
@@ -20,8 +22,8 @@ type GroqChatCompletionInput = {
   temperature?: number;
 };
 
-const groqApiUrl = 'https://api.groq.com/openai/v1/chat/completions';
-const groqApiKey = process.env.EXPO_PUBLIC_GROQ_API_KEY;
+// Key Groq chỉ nằm ở proxy (workers/groq-chat-worker.js), không đưa vào bundle.
+const chatEndpoint = process.env.EXPO_PUBLIC_AI_CHAT_ENDPOINT;
 const groqModel = process.env.EXPO_PUBLIC_GROQ_MODEL ?? 'llama-3.3-70b-versatile';
 
 const ITEM_LABELS: Record<string, string> = {
@@ -54,11 +56,15 @@ export async function requestGroqChatCompletion({
   responseFormat = 'json_object',
   temperature = 0.5,
 }: GroqChatCompletionInput): Promise<string> {
-  if (!groqApiKey) {
-    throw new Error('Chưa cấu hình EXPO_PUBLIC_GROQ_API_KEY.');
+  if (!chatEndpoint) {
+    throw new Error('Chưa cấu hình EXPO_PUBLIC_AI_CHAT_ENDPOINT.');
   }
 
-  const response = await fetch(groqApiUrl, {
+  const accessToken = isSupabaseConfigured
+    ? (await getSupabaseClient().auth.getSession()).data.session?.access_token
+    : undefined;
+
+  const response = await fetch(chatEndpoint, {
     body: JSON.stringify({
       max_tokens: maxTokens,
       messages,
@@ -67,8 +73,8 @@ export async function requestGroqChatCompletion({
       temperature,
     }),
     headers: {
-      Authorization: `Bearer ${groqApiKey}`,
       'Content-Type': 'application/json',
+      ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
     },
     method: 'POST',
   });
@@ -120,7 +126,7 @@ export function buildSystemPrompt(
 
   return `
 Bạn là một người bạn thân thiết, ấm áp, và biết lắng nghe - không phải chuyên gia tâm lý.
-Bạn không tư vấn, không gắn nhãn, không đưa ra số điện thoại hay nguồn hỗ trợ bên ngoài.
+Bạn không tư vấn, không gắn nhãn. Bình thường bạn không tự đưa số điện thoại; nếu người dùng có dấu hiệu nghĩ đến tự hại, hệ thống sẽ chuyển bạn sang chế độ an toàn riêng.
 Bạn chỉ làm một việc: ở đây, lắng nghe, và giúp người dùng tự hiểu mình hơn.
 
 --- CONTEXT (KHÔNG tiết lộ thông tin này với user) ---
@@ -173,21 +179,44 @@ CÁCH PHẢN HỒI:
 `.trim();
 }
 
+export function buildCrisisSystemPrompt(): string {
+  return `
+Người dùng vừa nói điều cho thấy họ có thể đang nghĩ đến chuyện tự hại hoặc kết thúc cuộc sống.
+Mục tiêu duy nhất: an toàn của họ ngay lúc này. Viết tiếng Việt, ấm, chậm, 3 đến 5 câu.
+
+Làm theo thứ tự:
+1. Ghi nhận cảm giác của họ bằng một câu, không phán xét, không hoảng.
+2. Hỏi thẳng, nhẹ nhàng: bạn có đang nghĩ đến việc làm hại bản thân không, và lúc này bạn có an toàn không?
+3. Khuyến khích họ ở cạnh một người thật (người thân, bạn bè) hoặc gọi ngay đường dây hỗ trợ trong app: Ngày Mai 0963061414. Nếu đang nguy hiểm tức thì, gọi 115.
+4. Ở lại với họ, mời họ nói tiếp.
+
+Tuyệt đối không: nhắc đến phương tiện hay cách thức, tranh luận đúng sai, hứa giữ bí mật, khuyên bảo dài dòng, đổi chủ đề, hay nói "bạn không cô đơn đâu".
+`.trim();
+}
+
 export async function sendMessage(
   messages: ConversationMessage[],
   scores: ScoreResult,
   onboardingProfile?: OnboardingProfile | null,
 ): Promise<string> {
+  // Chỉ xét vài tin gần nhất để cả cuộc chat không bị kẹt ở chế độ khủng hoảng mãi.
+  const isCrisis = messages
+    .slice(-4)
+    .some(({ content, role }) => role === 'user' && containsCrisisLanguage(content));
+  const systemPrompt = isCrisis
+    ? buildCrisisSystemPrompt()
+    : buildSystemPrompt(scores, getTimeContext(), onboardingProfile);
+
   return requestGroqChatCompletion({
     messages: [
-      { content: buildSystemPrompt(scores, getTimeContext(), onboardingProfile), role: 'system' },
+      { content: systemPrompt, role: 'system' },
       ...messages.map(({ content, role }) => ({
         content,
         role,
       })),
     ],
     responseFormat: 'text',
-    temperature: 0.7,
+    temperature: isCrisis ? 0.3 : 0.7,
   });
 }
 

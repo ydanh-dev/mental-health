@@ -21,6 +21,7 @@ export const aiChatContent = {
   header: {
     eyebrow: "Bạn đồng hành AI",
     title: "Trò chuyện",
+    aiNotice: "Solen là AI, không phải người thật hay chuyên gia.",
     savedStatus: "Đã lưu trên thiết bị",
     emptyStatus: "Ở đây để lắng nghe bạn",
     newChat: "Đoạn chat mới",

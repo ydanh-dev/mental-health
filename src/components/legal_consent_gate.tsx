@@ -2,15 +2,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ReactNode, useEffect, useState } from 'react';
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useAuth } from '../hooks/use_auth';
+import { getSupabaseClient, isSupabaseConfigured } from '../services/supabase';
 import { colors, radius, spacing } from '../styles/theme';
 
-const legalConsentStorageKey = 'solen/legal-consent-v1';
+const legalConsentStorageKey = 'solen/legal-consent-v2';
 
 type LegalConsentGateProps = {
   children: ReactNode;
 };
 
 export function LegalConsentGate({ children }: LegalConsentGateProps) {
+  const { user } = useAuth();
   const [hasAccepted, setHasAccepted] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -45,6 +48,15 @@ export function LegalConsentGate({ children }: LegalConsentGateProps) {
 
     try {
       await AsyncStorage.setItem(legalConsentStorageKey, 'accepted');
+
+      if (user?.id && isSupabaseConfigured) {
+        // Ghi nhận phía server là best-effort; thiếu mạng không được chặn người dùng.
+        await getSupabaseClient()
+          .from('legal_consents')
+          .upsert({ user_id: user.id, version: 'v2' })
+          .then(() => undefined, () => undefined);
+      }
+
       setHasAccepted(true);
     } finally {
       setIsSaving(false);
@@ -91,7 +103,7 @@ export function LegalConsentGate({ children }: LegalConsentGateProps) {
               <Text style={styles.listBulletText}>1</Text>
             </View>
             <Text style={styles.listText}>
-              Nội dung trong app chỉ hỗ trợ tự nhìn lại, không phải kết luận y khoa hoặc chỉ dẫn điều trị.
+              Solen không phải bác sĩ hay chuyên gia tâm lý, và không đưa ra chẩn đoán hay chỉ dẫn điều trị.
             </Text>
           </View>
           <View style={styles.listItem}>
@@ -99,7 +111,7 @@ export function LegalConsentGate({ children }: LegalConsentGateProps) {
               <Text style={styles.listBulletText}>2</Text>
             </View>
             <Text style={styles.listText}>
-              Nếu cảm giác trở nên quá sức, hãy liên hệ người tin cậy hoặc dịch vụ y tế tại nơi bạn đang ở.
+              Phần trò chuyện do AI trả lời, không phải người thật. Nội dung bạn viết được gửi tới nhà cung cấp AI để tạo câu trả lời, và được lưu trong tài khoản của bạn. Bạn có thể xoá toàn bộ dữ liệu bất cứ lúc nào trong menu tài khoản.
             </Text>
           </View>
           <View style={styles.listItem}>
@@ -107,7 +119,15 @@ export function LegalConsentGate({ children }: LegalConsentGateProps) {
               <Text style={styles.listBulletText}>3</Text>
             </View>
             <Text style={styles.listText}>
-              Bằng cách tiếp tục, bạn xác nhận đã đọc và đồng ý với điều khoản này.
+              Nếu bạn đang nghĩ đến việc làm hại bản thân, hãy gọi 115 hoặc đường dây hỗ trợ ngay, đừng chỉ dựa vào app.
+            </Text>
+          </View>
+          <View style={styles.listItem}>
+            <View style={styles.listBullet}>
+              <Text style={styles.listBulletText}>4</Text>
+            </View>
+            <Text style={styles.listText}>
+              Bạn xác nhận mình từ 18 tuổi trở lên và đồng ý với các điều trên.
             </Text>
           </View>
         </View>

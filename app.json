@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": true,
       "usesAppleSignIn": true,
-      "bundleIdentifier": "com.hope2luv.mental-health",
+      "bundleIdentifier": "com.hope2luv.solen-health",
       "appleTeamId": "AD8BSQX9YK",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false

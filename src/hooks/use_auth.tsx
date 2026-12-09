@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session, User } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
@@ -64,6 +65,7 @@ function parseAuthParams(url: string) {
 }
 
 type AuthContextValue = {
+  deleteAccount: () => Promise<void>;
   error: string | null;
   isConfigured: boolean;
   isLoading: boolean;
@@ -273,8 +275,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    const client = getSupabaseClient();
+    const { error: deleteError } = await client.rpc('delete_own_account');
+
+    if (deleteError) {
+      throw new Error(`Không xoá được tài khoản: ${deleteError.message}`);
+    }
+
+    await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    // App chỉ lưu dữ liệu của người dùng trong AsyncStorage nên xoá sạch là đúng phạm vi.
+    await AsyncStorage.clear().catch(() => undefined);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
+      deleteAccount,
       error,
       isConfigured: isSupabaseConfigured,
       isLoading,
@@ -284,7 +300,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       signOut,
       user: session?.user ?? null,
     }),
-    [error, isLoading, session, signInWithApple, signInWithGoogle, signOut],
+    [deleteAccount, error, isLoading, session, signInWithApple, signInWithGoogle, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

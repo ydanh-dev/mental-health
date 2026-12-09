@@ -168,7 +168,19 @@ function buildQueue(
   const needsDeepScreening = calculateScores(state.answers).needsDeepScreen;
 
   if (!needsDeepScreening) {
-    return who5Items;
+    // Câu an toàn (phq9_9) luôn được hỏi, kể cả khi nền cảm xúc ổn.
+    const safetyIndex = instruments.phq9.questions.findIndex((question) => question.id === 'phq9_9');
+
+    return safetyIndex === -1
+      ? who5Items
+      : [
+          ...who5Items,
+          {
+            instrument: instruments.phq9,
+            question: instruments.phq9.questions[safetyIndex],
+            questionIndex: safetyIndex,
+          },
+        ];
   }
 
   const deepItems: ScreeningQueueItem[] = [];
