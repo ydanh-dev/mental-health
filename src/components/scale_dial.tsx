@@ -8,7 +8,6 @@ import Animated, {
   interpolate,
   interpolateColor,
   runOnJS,
-  useAnimatedReaction,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,

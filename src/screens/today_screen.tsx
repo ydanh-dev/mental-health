@@ -1,12 +1,13 @@
 import { Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { zoomIn } from '../styles/motion_presets';
 
 import { AppButton } from '../components/app_button';
 import { CrisisCard } from '../components/crisis_card';
 import { MoodSun } from '../components/mood_sun';
 import { buildMoodInsight } from '../data/mood_history_content';
 import { todayContent as content } from '../data/today_content';
-import { fonts, motion, radii, space, type, useTheme } from '../styles/design_tokens';
+import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
 import type { MoodEntry } from '../types/mood_history';
 
 type TodayScreenProps = {
@@ -22,7 +23,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpenSettings }: TodayScreenProps) {
   const { colors } = useTheme();
   const latest = entries[0];
-  const enter = (delay: number) => FadeInDown.delay(delay).duration(motion.enter).reduceMotion(ReduceMotion.System);
+  const enter = zoomIn;
   const isToday = latest ? Date.now() - new Date(latest.timestamp).getTime() < DAY_MS : false;
   const showCrisis = Boolean(latest?.isCrisis && isToday);
   const initial = (displayName?.trim().charAt(0) || 'S').toUpperCase();

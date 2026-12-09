@@ -1,17 +1,18 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
 import { Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { zoomIn } from '../styles/motion_presets';
 import Svg, { Path } from 'react-native-svg';
 
 import { AppButton } from '../components/app_button';
 import { AnimatedIllustration } from '../components/animated_illustration';
 import { authContent } from '../data/auth_content';
 import { useAuth } from '../hooks/use_auth';
-import { fonts, motion, radii, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
+import { fonts, radii, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
 
 const enter = (delay: number) =>
-  FadeInDown.delay(delay).duration(motion.enter).reduceMotion(ReduceMotion.System);
+  zoomIn(delay);
 
 export function AuthScreen() {
   const illustrationHeight = useIllustrationHeight();
@@ -44,7 +45,7 @@ export function AuthScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Animated.View
-          entering={FadeIn.delay(0).duration(motion.enter).reduceMotion(ReduceMotion.System)}
+          entering={zoomIn(0)}
           style={{ height: illustrationHeight }}
         >
           <AnimatedIllustration height={illustrationHeight} label="Một người ngồi thiền, bình tĩnh" name="welcome" />

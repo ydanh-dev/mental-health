@@ -4,7 +4,7 @@ import { Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, T
 import { Illustration } from '../components/illustration';
 import { buildMoodInsight, getEntriesForMonth, getMonthRange } from '../data/mood_history_content';
 import { reviewContent as content, timePeriodLabels, todayContent } from '../data/today_content';
-import { fonts, radii, space, type, useTheme, type ThemeColors } from '../styles/design_tokens';
+import { fonts, space, type, useTheme, type ThemeColors } from '../styles/design_tokens';
 import type { MoodEntry } from '../types/mood_history';
 
 type ReviewScreenProps = {
@@ -59,7 +59,7 @@ export function ReviewScreen({ entries }: ReviewScreenProps) {
         <Text accessibilityRole="header" style={[type.title, { color: colors.ink }]}>{content.title}</Text>
         <Text style={[type.body, { color: colors.inkSoft }]}>{buildMoodInsight(entries)}</Text>
 
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        <View style={styles.card}>
           <View style={styles.monthRow}>
             <Pressable accessibilityLabel="Tháng trước" accessibilityRole="button" onPress={() => setMonthOffset(monthOffset - 1)} style={styles.nav}>
               <Text style={[type.headline, { color: colors.brand }]}>‹</Text>
@@ -118,7 +118,7 @@ export function ReviewScreen({ entries }: ReviewScreenProps) {
           const date = new Date(entry.timestamp);
 
           return (
-            <View key={entry.id} style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            <View key={entry.id} style={styles.row}>
               <View style={[styles.dot, { backgroundColor: levelColor(colors, entry.who5_pct) }]} />
               <View style={styles.rowCopy}>
                 <Text style={[type.body, { color: colors.ink, fontFamily: fonts.medium }]}>{todayContent.sun(entry.who5_pct)}</Text>
@@ -135,7 +135,7 @@ export function ReviewScreen({ entries }: ReviewScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radii.card, borderWidth: 1, gap: space.sm, padding: space.md },
+  card: { gap: space.sm },
   col: { alignItems: 'center', flex: 1, justifyContent: 'center', minHeight: 44 },
   content: {
     gap: space.md,
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   week: { flexDirection: 'row' },
   monthRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   nav: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
-  row: { alignItems: 'center', borderRadius: radii.card, borderWidth: 1, flexDirection: 'row', gap: space.sm, padding: space.md },
+  row: { alignItems: 'center', flexDirection: 'row', gap: space.sm, paddingVertical: space.xs },
   rowCopy: { flex: 1, gap: 2 },
   screen: { flex: 1 },
 });

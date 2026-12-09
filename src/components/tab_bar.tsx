@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, LinearTransition, ReduceMotion } from 'react-native-reanimated';
+import Animated, { LinearTransition, ReduceMotion } from 'react-native-reanimated';
+import { zoomIn, zoomOut } from '../styles/motion_presets';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
@@ -47,7 +48,8 @@ export function TabBar({ active, onChange }: TabBarProps) {
                 <TabIcon color={tint} name={tab.key} />
                 {isActive ? (
                   <Animated.Text
-                    entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)}
+                    entering={zoomIn()}
+                    exiting={zoomOut}
                     numberOfLines={1}
                     style={[type.caption, { color: colors.brand, fontFamily: fonts.semibold }]}
                   >

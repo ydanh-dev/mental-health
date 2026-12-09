@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown, FadeInRight, ReduceMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { zoomIn, zoomOut } from '../styles/motion_presets';
 
 import { AppButton } from '../components/app_button';
 import { CrisisCard } from '../components/crisis_card';
@@ -12,7 +13,7 @@ import { checkinFlowContent as content } from '../data/checkin_flow_content';
 import { calculateScores, type ScoreResult } from '../hooks/use_scoring';
 import { useScreening } from '../hooks/use_screening';
 import { requestScreeningReflection } from '../services/screening_reflection';
-import { fonts, motion, radii, space, type, useTheme } from '../styles/design_tokens';
+import { fonts, space, type, useTheme } from '../styles/design_tokens';
 
 type CheckInScreenProps = {
   onComplete: (scores: ScoreResult) => void;
@@ -56,7 +57,7 @@ export function CheckInScreen({ onComplete, onExit }: CheckInScreenProps) {
           <Text accessibilityRole="header" style={[type.title, { color: colors.ink }]}>
             {content.reflectionTitle}
           </Text>
-          <View style={[styles.reflection, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <Animated.View entering={zoomIn(120)} style={styles.reflection}>
             {reflection ? (
               <Text style={[type.body, { color: colors.ink }]}>{reflection}</Text>
             ) : (
@@ -65,7 +66,7 @@ export function CheckInScreen({ onComplete, onExit }: CheckInScreenProps) {
                 <Text style={[type.callout, { color: colors.inkSoft }]}>{content.reflectionLoading}</Text>
               </View>
             )}
-          </View>
+          </Animated.View>
           {scores?.isCrisis ? <CrisisCard /> : null}
         </ScrollView>
         <View style={styles.footer}>
@@ -114,7 +115,8 @@ export function CheckInScreen({ onComplete, onExit }: CheckInScreenProps) {
       </View>
 
       <Animated.View
-        entering={FadeInRight.springify().damping(18).reduceMotion(ReduceMotion.System)}
+        entering={zoomIn()}
+        exiting={zoomOut}
         key={currentItem.question.id}
         style={styles.page}
       >
@@ -163,7 +165,7 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   question: { gap: space.xs, paddingHorizontal: space.screen, paddingTop: space.md },
   questionText: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 28 },
-  reflection: { borderRadius: radii.card, borderWidth: 1, padding: space.md },
+  reflection: {},
   screen: { flex: 1 },
   topBar: {
     alignItems: 'center',

@@ -1,6 +1,5 @@
 import type { ScoreResult } from "../hooks/use_scoring";
 import type { AIChatMessage } from "../services/ai_chat";
-import { describeOnboardingProfile } from "./onboarding_content";
 import type { OnboardingProfile } from "../types/onboarding";
 
 export const aiChatContent = {

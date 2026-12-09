@@ -11,7 +11,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { zoomIn } from '../styles/motion_presets';
 
 import { AppButton } from '../components/app_button';
 import { AnimatedIllustration } from '../components/animated_illustration';
@@ -19,7 +20,7 @@ import { StepProgress } from '../components/step_progress';
 import { minorContacts } from '../data/crisis_contacts';
 import { profileSetupContent as content } from '../data/profile_setup_content';
 import type { UserProfile } from '../hooks/use_user_profile';
-import { fonts, motion, radii, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
+import { fonts, radii, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
 import { normalizeDisplayName } from '../utils/display_name';
 
 export type Step = 'age' | 'minor' | 'name';
@@ -33,7 +34,7 @@ type ProfileSetupScreenProps = {
   onSignOut: () => void;
 };
 
-const enter = (delay: number) => FadeInDown.delay(delay).duration(motion.enter).reduceMotion(ReduceMotion.System);
+const enter = zoomIn;
 
 export function ProfileSetupScreen({
   initialName,

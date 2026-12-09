@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
+import { fonts, radii, type, useTheme } from '../styles/design_tokens';
 
 type SegmentedControlProps<T extends string> = {
   label: string;

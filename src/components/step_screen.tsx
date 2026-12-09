@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { zoomIn } from '../styles/motion_presets';
 
 import { AppButton } from './app_button';
 import { StepProgress } from './step_progress';
@@ -33,7 +34,7 @@ export function StepScreen({
   title,
 }: StepScreenProps) {
   const { colors } = useTheme();
-  const enter = FadeInDown.duration(motion.enter).reduceMotion(ReduceMotion.System);
+  const enter = zoomIn;
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.canvas }]}>
@@ -42,13 +43,13 @@ export function StepScreen({
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={enter} style={styles.header}>
+        <Animated.View entering={enter(0)} style={styles.header}>
           <Text accessibilityRole="header" style={[type.title, { color: colors.ink }]}>
             {title}
           </Text>
           {description ? <Text style={[type.body, { color: colors.inkSoft }]}>{description}</Text> : null}
         </Animated.View>
-        <Animated.View entering={enter.delay(motion.stagger * 2)} style={styles.body}>
+        <Animated.View entering={enter(motion.stagger * 2)} style={styles.body}>
           {children}
         </Animated.View>
       </ScrollView>

@@ -60,7 +60,7 @@ export function SettingsScreen({
           <Text accessibilityRole="header" style={[type.title, { color: colors.ink }]}>{content.title}</Text>
           {email ? <Text style={[type.callout, { color: colors.inkSoft }]}>{email}</Text> : null}
 
-          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <View style={styles.card}>
             <Text style={[type.body, { color: colors.ink, fontFamily: fonts.semibold }]}>{content.nameLabel}</Text>
             <TextInput
               accessibilityLabel={content.nameLabel}
@@ -78,7 +78,7 @@ export function SettingsScreen({
             <AppButton label={saved ? content.nameSaved : content.nameSave} onPress={save} variant="secondary" />
           </View>
 
-          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <View style={styles.card}>
             <Text style={[type.body, { color: colors.ink, fontFamily: fonts.semibold }]}>{content.appearance}</Text>
             <SegmentedControl
               label={content.appearance}
@@ -119,7 +119,7 @@ export function SettingsScreen({
 
 const styles = StyleSheet.create({
   actions: { gap: space.sm },
-  card: { borderRadius: radii.card, borderWidth: 1, gap: space.sm, padding: space.md },
+  card: { gap: space.sm },
   content: { gap: space.md, padding: space.screen },
   footer: { padding: space.screen },
   input: { borderRadius: radii.field, borderWidth: 1, fontFamily: fonts.regular, fontSize: 16, height: 52, paddingHorizontal: space.md, paddingVertical: 0, textAlignVertical: 'center' },

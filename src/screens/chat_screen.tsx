@@ -11,7 +11,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { zoomIn, zoomOut } from '../styles/motion_presets';
 
 import { CrisisCard } from '../components/crisis_card';
 import { OptionTile } from '../components/option_tile';
@@ -20,7 +21,7 @@ import { chatScreenContent as content } from '../data/chat_screen_content';
 import { useAuth } from '../hooks/use_auth';
 import { useChat } from '../hooks/use_chat';
 import type { ScoreResult } from '../hooks/use_scoring';
-import { fonts, motion, radii, space, type, useTheme } from '../styles/design_tokens';
+import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
 import type { OnboardingProfile } from '../types/onboarding';
 
 type ChatScreenProps = {
@@ -99,13 +100,13 @@ export function ChatScreen({ displayName, profile, scores }: ChatScreenProps) {
           >
             {chat.messages.map((message) => (
               <Animated.View
-                entering={FadeInDown.duration(motion.enter / 1.5).reduceMotion(ReduceMotion.System)}
+                entering={zoomIn()}
                 key={message.id}
                 style={[
                   styles.bubble,
                   message.role === 'user'
                     ? { alignSelf: 'flex-end', backgroundColor: colors.brand, borderBottomRightRadius: 6 }
-                    : { alignSelf: 'flex-start', backgroundColor: colors.surface, borderBottomLeftRadius: 6, borderColor: colors.line, borderWidth: 1 },
+                    : { alignSelf: 'flex-start', backgroundColor: colors.surface, borderBottomLeftRadius: 6 },
                 ]}
               >
                 <Text
@@ -117,21 +118,21 @@ export function ChatScreen({ displayName, profile, scores }: ChatScreenProps) {
               </Animated.View>
             ))}
             {chat.isSending ? (
-              <View style={[styles.bubble, { alignSelf: 'flex-start', backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}>
+              <Animated.View entering={zoomIn()} exiting={zoomOut} style={[styles.bubble, { alignSelf: 'flex-start', backgroundColor: colors.surface }]}>
                 <TypingDots />
-              </View>
+              </Animated.View>
             ) : null}
             {chat.hasCrisis ? <CrisisCard /> : null}
           </ScrollView>
         )}
 
         {chat.error ? (
-          <View style={styles.error}>
+          <Animated.View entering={zoomIn()} exiting={zoomOut} style={styles.error}>
             <Text accessibilityLiveRegion="polite" style={[type.callout, { color: colors.care }]}>
               {chat.error}
             </Text>
             {chat.canRetry ? <TextAction label={content.retry} onPress={chat.retry} /> : null}
-          </View>
+          </Animated.View>
         ) : null}
 
         <View style={styles.composer}>
