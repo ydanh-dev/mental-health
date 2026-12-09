@@ -42,6 +42,7 @@ type AIChatConversation = {
 };
 
 type AIChatFabProps = {
+  displayName?: string;
   onboardingProfile?: OnboardingProfile | null;
   scores?: ScoreResult | null;
 };
@@ -63,7 +64,7 @@ type MessageRow = {
   user_id: string;
 };
 
-export function AIChatFab({ onboardingProfile, scores }: AIChatFabProps) {
+export function AIChatFab({ displayName, onboardingProfile, scores }: AIChatFabProps) {
   const { user } = useAuth();
   const fabScale = useRef(new Animated.Value(1)).current;
   const fabTranslate = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
@@ -309,7 +310,7 @@ export function AIChatFab({ onboardingProfile, scores }: AIChatFabProps) {
       updateConversationMessages(conversationId, persistedUserMessages);
 
       const [response] = await Promise.all([
-        requestAIChat(persistedUserMessages, scores, onboardingProfile),
+        requestAIChat(persistedUserMessages, scores, onboardingProfile, displayName),
         wait(minimumAssistantDelayMs),
       ]);
       if (containsCrisisLanguage(response.message)) {

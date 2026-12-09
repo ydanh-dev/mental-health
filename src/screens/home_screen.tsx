@@ -19,7 +19,11 @@ function getStringMetadataValue(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-export function HomeScreen() {
+type HomeScreenProps = {
+  preferredName?: string;
+};
+
+export function HomeScreen({ preferredName }: HomeScreenProps) {
   const { deleteAccount, signOut, user } = useAuth();
   const { addEntry, clearAll, entries } = useMoodHistory();
   const {
@@ -34,6 +38,7 @@ export function HomeScreen() {
   const [screeningResetKey, setScreeningResetKey] = useState(0);
 
   const displayName = useMemo(() => {
+    if (preferredName) return preferredName;
     if (!user) return '';
 
     const metadata = user.user_metadata ?? {};
@@ -46,7 +51,7 @@ export function HomeScreen() {
     if (givenName) return givenName;
 
     return '';
-  }, [user]);
+  }, [preferredName, user]);
 
   const displayInitial = useMemo(() => {
     const firstChar = displayName.trim().charAt(0);
@@ -251,7 +256,7 @@ export function HomeScreen() {
         isOpen={isHistorySheetOpen}
         onClose={() => setIsHistorySheetOpen(false)}
       />
-      {scores ? <AIChatFab onboardingProfile={onboardingProfile} scores={scores} /> : null}
+      {scores ? <AIChatFab displayName={preferredName} onboardingProfile={onboardingProfile} scores={scores} /> : null}
     </SafeAreaView>
   );
 }
