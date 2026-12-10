@@ -10,6 +10,7 @@ import { MoodSun } from '../components/mood_sun';
 import { buildMoodInsight } from '../data/mood_history_content';
 import { quoteFor } from '../data/daily_quotes';
 import { pickFigure } from '../data/home_figures';
+import { useCompanion } from '../styles/companion_preference';
 import { todayContent as content } from '../data/today_content';
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
 import type { MoodEntry } from '../types/mood_history';
@@ -32,7 +33,8 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
   const showCrisis = Boolean(latest?.isCrisis && isToday);
   const [poke, setPoke] = useState(0);
   // Mỗi lần mở app, và mỗi lần chạm, có thể đổi sang một nhân vật khác.
-  const figure = useMemo(() => pickFigure(latest ? latest.who5_pct / 100 : 0.5, isDark), [isDark, latest, poke]);
+  const companion = useCompanion();
+  const figure = useMemo(() => pickFigure(latest ? latest.who5_pct / 100 : 0.5, isDark, companion), [companion, isDark, latest, poke]);
   const [showNudge, setShowNudge] = useState(false);
   const nudge = showNudge && poke > 0 ? quoteFor(latest?.who5_pct, new Date(), poke - 1) : null;
   useEffect(() => {
