@@ -1,10 +1,13 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { LinearTransition, ReduceMotion } from 'react-native-reanimated';
-import { easeOut, zoomIn, zoomOut } from '../styles/motion_presets';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { easeOut } from '../styles/motion_presets';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
+
+const PADDING = 6;
 
 export type TabKey = 'chat' | 'review' | 'today';
 
@@ -21,43 +24,45 @@ type TabBarProps = {
 
 export function TabBar({ active, onChange }: TabBarProps) {
   const { colors } = useTheme();
+  const [slot, setSlot] = useState(0);
+  const index = tabs.findIndex((tab) => tab.key === active);
+  const x = useSharedValue(index);
+
+  useEffect(() => {
+    x.value = withTiming(index, { duration: 280, easing: easeOut });
+  }, [index, x]);
+
+  // Viên pill trượt giữa các ô bằng nhau, nên không có phần nào đổi kích thước hay nhảy bố cục.
+  const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * slot }] }));
 
   return (
     <View style={styles.wrap}>
-      <View style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <View
+        onLayout={(event) => setSlot((event.nativeEvent.layout.width - PADDING * 2) / tabs.length)}
+        style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.line }]}
+      >
+        {slot > 0 ? <Animated.View style={[styles.pill, { backgroundColor: colors.brandSoft, width: slot }, pillStyle]} /> : null}
         {tabs.map((tab) => {
           const isActive = tab.key === active;
           const tint = isActive ? colors.brand : colors.inkSoft;
 
           return (
-            <Animated.View
+            <Pressable
+              accessibilityLabel={tab.label}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
               key={tab.key}
-              layout={LinearTransition.duration(260).easing(easeOut).reduceMotion(ReduceMotion.System)}
-              style={[styles.item, { flexGrow: isActive ? 2.2 : 1 }]}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => undefined);
+                onChange(tab.key);
+              }}
+              style={styles.tab}
             >
-              <Pressable
-                accessibilityLabel={tab.label}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isActive }}
-                onPress={() => {
-                  Haptics.selectionAsync().catch(() => undefined);
-                  onChange(tab.key);
-                }}
-                style={[styles.tab, isActive && { backgroundColor: colors.brandSoft }]}
-              >
-                <TabIcon color={tint} name={tab.key} />
-                {isActive ? (
-                  <Animated.Text
-                    entering={zoomIn()}
-                    exiting={zoomOut}
-                    numberOfLines={1}
-                    style={[type.caption, { color: colors.brand, fontFamily: fonts.semibold }]}
-                  >
-                    {tab.label}
-                  </Animated.Text>
-                ) : null}
-              </Pressable>
-            </Animated.View>
+              <TabIcon color={tint} name={tab.key} />
+              <Text numberOfLines={1} style={[type.caption, { color: tint, fontFamily: isActive ? fonts.semibold : fonts.medium }]}>
+                {tab.label}
+              </Text>
+            </Pressable>
           );
         })}
       </View>
@@ -95,22 +100,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     elevation: 10,
     flexDirection: 'row',
-    gap: 4,
-    padding: 6,
+    padding: PADDING,
     shadowColor: '#1F2A27',
     shadowOffset: { height: 8, width: 0 },
     shadowOpacity: 0.12,
     shadowRadius: 20,
   },
-  item: { flexBasis: 0 },
-  tab: {
-    alignItems: 'center',
-    borderRadius: radii.pill,
-    flexDirection: 'row',
-    gap: space.xs,
-    height: 52,
-    justifyContent: 'center',
-    paddingHorizontal: space.sm,
-  },
+  pill: { borderRadius: radii.pill, bottom: PADDING, left: PADDING, position: 'absolute', top: PADDING },
+  tab: { alignItems: 'center', flex: 1, gap: 2, height: 56, justifyContent: 'center' },
   wrap: { paddingBottom: space.lg + 4, paddingHorizontal: space.screen, paddingTop: space.xs },
 });

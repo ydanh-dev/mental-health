@@ -1,8 +1,8 @@
 export const todayContent = {
   breathe: 'Thở cùng mình một phút',
-  checkin: 'Check-in hôm nay',
-  checkinAgain: 'Check-in lại',
-  empty: 'Mình chưa có gì để nhìn lại. Một phút check-in là đủ để bắt đầu.',
+  checkin: 'Kể mình nghe hôm nay',
+  checkinAgain: 'Kể mình nghe lại',
+  empty: 'Mình chưa có gì để nhìn lại. Chỉ cần một phút kể mình nghe là đủ để bắt đầu.',
   greeting: (hour: number, name?: string) => {
     const who = name ? `, ${name}` : '';
 
@@ -20,6 +20,7 @@ export const todayContent = {
 
     return hour < 18 ? `Chào buổi chiều${who}` : `Chào buổi tối${who}`;
   },
+  nudges: ['Mình đây, đang cùng bạn.', 'Nắng lên chậm cũng được.', 'Hít một hơi dài nhé.', 'Hôm nay bạn đã cố rồi.'],
   settings: 'Mở cài đặt',
   sun: (who5Pct: number) =>
     who5Pct >= 72
@@ -30,7 +31,7 @@ export const todayContent = {
 } as const;
 
 export const reviewContent = {
-  empty: 'Chưa có lần nhìn lại nào. Sau lần check-in đầu tiên, các ngày của bạn sẽ hiện ở đây.',
+  empty: 'Chưa có lần nhìn lại nào. Sau lần kể đầu tiên, các ngày của bạn sẽ hiện ở đây.',
   legend: 'Đậm hơn là ngày nặng hơn, màu ấm là ngày nhẹ hơn.',
   recent: 'Gần đây',
   title: 'Nhìn lại',

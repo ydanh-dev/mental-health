@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { easeOut } from '../styles/motion_presets';
-import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Mask, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useTheme } from '../styles/design_tokens';
@@ -9,6 +9,7 @@ import { useTheme } from '../styles/design_tokens';
 type MoodSunProps = {
   label: string;
   level: number;
+  poke?: number;
 };
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -26,7 +27,7 @@ const STARS: Array<[number, number, number]> = [
 // Giao diện sáng là mặt trời, giao diện tối là mặt trăng khuyết (cùng kiểu toả mềm).
 // Nền ánh sáng mờ: mặt trời toả mềm (không viền cứng), vài lớp sương thay cho đồi, đáy tan vào nền.
 // level 0 là sát đường chân trời, 1 là lên cao. Không có mức "xấu", chỉ là ánh sáng khác nhau.
-export function MoodSun({ label, level }: MoodSunProps) {
+export function MoodSun({ label, level, poke = 0 }: MoodSunProps) {
   const { width } = useWindowDimensions();
   // Chiều cao theo tỉ lệ viewBox (360x340) để phần tan vào nền không bị cắt.
   const height = width * (340 / 360);
@@ -40,9 +41,18 @@ export function MoodSun({ label, level }: MoodSunProps) {
     progress.value = reduceMotion ? clamped : withTiming(clamped, { duration: 900, easing: easeOut });
   }, [clamped, progress, reduceMotion]);
 
-  const glowProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value }));
-  const coreProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value }));
-  const cutProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value - 14 }));
+  // Chạm vào mặt trời: nó nhích lên một chút rồi hạ xuống.
+  const bump = useSharedValue(0);
+
+  useEffect(() => {
+    if (poke > 0 && !reduceMotion) {
+      bump.value = withSequence(withTiming(1, { duration: 260, easing: easeOut }), withTiming(0, { duration: 700, easing: easeOut }));
+    }
+  }, [bump, poke, reduceMotion]);
+
+  const glowProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value - 16 * bump.value }));
+  const coreProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value - 16 * bump.value }));
+  const cutProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value - 14 - 16 * bump.value }));
 
   const sky = isNight ? (isDark ? '#22394A' : '#CBD9EA') : colors.brandSoft;
   const light = isNight ? (isDark ? '#F1E9CF' : '#F6DC8E') : colors.dawn;
