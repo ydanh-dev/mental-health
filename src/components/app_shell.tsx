@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { TabBar, type TabKey } from './tab_bar';
 import { useAuth } from '../hooks/use_auth';
@@ -14,6 +14,7 @@ import { ReviewScreen } from '../screens/review_screen';
 import { SettingsScreen } from '../screens/settings_screen';
 import { TodayScreen } from '../screens/today_screen';
 import { useTheme } from '../styles/design_tokens';
+import { easeIn, easeOut } from '../styles/motion_presets';
 import type { OnboardingProfile } from '../types/onboarding';
 import { scoresFromEntry } from '../utils/scores_from_entry';
 
@@ -41,11 +42,11 @@ export function AppShell({ onboardingProfile, profile, saveProfile }: AppShellPr
   // Cài đặt phóng ra từ nút avatar và thu nhỏ về đúng chỗ đó khi đóng.
   const openSettings = (origin: { x: number; y: number }) => {
     setSettingsOrigin(origin);
-    progress.value = withSpring(1, { damping: 20, stiffness: 170 });
+    progress.value = withTiming(1, { duration: 380, easing: easeOut });
   };
   const unmountSettings = () => setSettingsOrigin(null);
   const closeSettings = () => {
-    progress.value = withTiming(0, { duration: 260, easing: Easing.in(Easing.cubic) }, (finished) => {
+    progress.value = withTiming(0, { duration: 280, easing: easeIn }, (finished) => {
       if (finished) {
         runOnJS(unmountSettings)();
       }
@@ -81,7 +82,8 @@ export function AppShell({ onboardingProfile, profile, saveProfile }: AppShellPr
 
   return (
     <View style={[styles.root, { backgroundColor: colors.canvas }]}>
-      <View style={[styles.page, tab !== 'today' && styles.hidden]}>
+      <View style={styles.pages}>
+      <TabPage active={tab === 'today'}>
         <TodayScreen
           displayName={displayName}
           entries={entries}
@@ -89,12 +91,13 @@ export function AppShell({ onboardingProfile, profile, saveProfile }: AppShellPr
           onCheckIn={() => setOverlay('checkin')}
           onOpenSettings={openSettings}
         />
-      </View>
-      <View style={[styles.page, tab !== 'chat' && styles.hidden]}>
+      </TabPage>
+      <TabPage active={tab === 'chat'}>
         <ChatScreen displayName={displayName} profile={onboardingProfile} scores={scoresFromEntry(entries[0])} />
-      </View>
-      <View style={[styles.page, tab !== 'review' && styles.hidden]}>
+      </TabPage>
+      <TabPage active={tab === 'review'}>
         <ReviewScreen entries={entries} />
+      </TabPage>
       </View>
       <TabBar active={tab} onChange={setTab} />
       {settingsOrigin ? (
@@ -114,9 +117,38 @@ export function AppShell({ onboardingProfile, profile, saveProfile }: AppShellPr
   );
 }
 
+// Trang của một tab: chuyển tab thì trang cũ mờ đi và trượt xuống nhẹ, trang mới hiện lên từ dưới 10px. Giữ nguyên state vì không unmount.
+function TabPage({ active, children }: { active: boolean; children: ReactNode }) {
+  const progress = useSharedValue(active ? 1 : 0);
+  const [isVisible, setIsVisible] = useState(active);
+  const hide = () => setIsVisible(false);
+
+  useEffect(() => {
+    if (active) {
+      setIsVisible(true);
+      progress.value = withTiming(1, { duration: 260, easing: easeOut });
+    } else {
+      progress.value = withTiming(0, { duration: 160, easing: easeIn }, (finished) => {
+        if (finished) {
+          runOnJS(hide)();
+        }
+      });
+    }
+  }, [active, progress]);
+
+  const style = useAnimatedStyle(() => ({ opacity: progress.value, transform: [{ translateY: (1 - progress.value) * 10 }] }));
+
+  return (
+    <Animated.View pointerEvents={active ? 'auto' : 'none'} style={[styles.page, style, !isVisible && styles.hidden]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
   hidden: { display: 'none' },
-  page: { flex: 1 },
+  pages: { flex: 1 },
+  page: { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 },
   root: { flex: 1 },
   settings: { bottom: 0, left: 0, overflow: 'hidden', position: 'absolute', right: 0, top: 0 },
 });

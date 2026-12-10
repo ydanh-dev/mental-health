@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition, ReduceMotion } from 'react-native-reanimated';
-import { zoomIn, zoomOut } from '../styles/motion_presets';
+import { easeOut, zoomIn, zoomOut } from '../styles/motion_presets';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
@@ -32,7 +32,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
           return (
             <Animated.View
               key={tab.key}
-              layout={LinearTransition.duration(240).reduceMotion(ReduceMotion.System)}
+              layout={LinearTransition.duration(260).easing(easeOut).reduceMotion(ReduceMotion.System)}
               style={[styles.item, { flexGrow: isActive ? 2.2 : 1 }]}
             >
               <Pressable

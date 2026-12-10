@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import { easeOut } from '../styles/motion_presets';
+import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Mask, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useTheme } from '../styles/design_tokens';
@@ -36,7 +37,7 @@ export function MoodSun({ label, level }: MoodSunProps) {
   const progress = useSharedValue(reduceMotion ? clamped : 0);
 
   useEffect(() => {
-    progress.value = reduceMotion ? clamped : withSpring(clamped, { damping: 18, stiffness: 50 });
+    progress.value = reduceMotion ? clamped : withTiming(clamped, { duration: 900, easing: easeOut });
   }, [clamped, progress, reduceMotion]);
 
   const glowProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value }));
