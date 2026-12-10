@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/be-vietnam-pro": "^0.4.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.106.2",
     "expo": "~56.0.8",
     "expo-apple-authentication": "~56.0.4",
     "expo-dev-client": "~56.0.18",
+    "expo-font": "~56.0.5",
     "expo-haptics": "~56.0.3",
     "expo-linking": "~56.0.13",
     "expo-status-bar": "~56.0.4",

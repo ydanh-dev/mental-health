@@ -1,5 +1,8 @@
 // Proxy chat: giữ key Groq ở server, chỉ nhận request từ người dùng Supabase đã đăng nhập.
-const MAX_TOKENS = 600;
+const MAX_TOKENS = 1200;
+// Giới hạn rộng để không chặn người đang cần nói chuyện; chỉ nhằm tránh lạm dụng và chi phí vượt tầm.
+const DAILY_LIMIT = 100;
+const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 export default {
   async fetch(request, env) {
@@ -14,6 +17,10 @@ export default {
 
     if (!whoami.ok) {
       return new Response('Unauthorized', { status: 401 });
+    }
+
+    if (await isOverDailyLimit(env, authorization)) {
+      return Response.json({ error: 'daily_limit' }, { status: 429 });
     }
 
     const body = await request.json();
@@ -32,3 +39,23 @@ export default {
     });
   },
 };
+
+// Đếm tin nhắn người dùng gửi hôm nay (giờ Việt Nam) bằng chính JWT của họ, nên RLS chỉ cho thấy hàng của họ.
+async function isOverDailyLimit(env, authorization) {
+  const startOfDay = new Date(Date.now() + VN_OFFSET_MS);
+
+  startOfDay.setUTCHours(0, 0, 0, 0);
+  const since = new Date(startOfDay.getTime() - VN_OFFSET_MS).toISOString();
+
+  try {
+    const response = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/ai_chat_messages?select=id&role=eq.user&created_at=gte.${encodeURIComponent(since)}`,
+      { headers: { Authorization: authorization, Prefer: 'count=exact', Range: '0-0', apikey: env.SUPABASE_ANON_KEY } },
+    );
+    const total = Number((response.headers.get('content-range') ?? '').split('/')[1]);
+
+    return Number.isFinite(total) && total >= DAILY_LIMIT;
+  } catch {
+    return false; // shortcut: lỗi đếm thì cho qua, ưu tiên không chặn người dùng
+  }
+}

@@ -26,7 +26,7 @@
 
 - **Giữ duy nhất logo** (`assets/icon_*.png`: mặt trời nhỏ trên cánh cung ba lớp, nền xanh lá đậm).
 - **Bỏ hết** UI hiện tại: không giữ component, style, bố cục, hay animation cũ. Phong cách cũ (kem + cam đất, viền đen dày 1.5px, bóng cứng lệch, chữ weight 900) **bị cấm** vì lệch với logo và quá cứng, quá gắt.
-- Giữ lại phần logic: auth, Supabase, screening, scoring, crisis detection, AI service, hook. Chỉ viết lại tầng giao diện, rồi nối lại vào logic cũ.
+- Giữ lại phần logic: auth, Supabase, screening, scoring, crisis detection, AI service, hook. Chỉ viết lại tầng giao diện, rồi nối lại vào logic cũ. **Đã làm xong:** mọi màn đã được làm lại, màn cũ và `theme.ts` cũ đã xoá.
 - Mỗi màn hình mới phải qua checklist ở mục 13 trước khi coi là xong.
 
 ## 3. Nhận diện thị giác (rút ra từ logo)
@@ -40,7 +40,7 @@ Ngôn ngữ hình ảnh:
 
 ## 4. Màu sắc
 
-Mọi màu nằm trong `src/styles/theme.ts` dạng **token ngữ nghĩa**. Cấm viết mã hex trong component. Màu gốc lấy từ logo (đã đo trên `icon_512.png`).
+Mọi màu nằm trong `src/styles/design_tokens.ts` dạng **token ngữ nghĩa**. Cấm viết mã hex trong component. Màu gốc lấy từ logo (đã đo trên `icon_512.png`).
 
 ### 4.1 Bảng màu gốc (từ logo)
 
@@ -260,27 +260,25 @@ Chưa đạt hết thì chưa xong:
 
 ## 14. Quy tắc kỹ thuật
 
-- Tất cả token ở `src/styles/theme.ts` (viết lại theo mục 3 đến 6; xóa token cũ như `borderStrong` và các `shadowOffset` cứng).
+- Tất cả token ở `src/styles/design_tokens.ts` (viết lại theo mục 3 đến 6; xóa token cũ như `borderStrong` và các `shadowOffset` cứng).
 - Component dùng chung ở `src/components/`, tên file `snake_case` như hiện tại. Mỗi component một file.
 - Chuỗi chữ ở `src/data/*`. Không viết cứng chữ trong JSX.
 - Không logic nghiệp vụ trong component hiển thị: gọi hook ở `src/hooks/`.
 - Chạy `npx tsc --noEmit` trước khi coi là xong.
 - Trước khi dùng một API Expo, đọc tài liệu đúng phiên bản: https://docs.expo.dev/versions/v56.0.0/ (theo `AGENTS.md`).
 
-## 15. Quyết định đang chờ anh duyệt
+## 15. Quyết định đã chốt
 
-Em đã chọn mặc định hợp lý, anh sửa thì sửa vào đây rồi mới làm tiếp:
-
-1. **Bảng màu mở rộng** (mục 4.2): nền `canvas` trắng ấm và điểm nhấn `dawn` ấm. Đồng ý không?
-2. **Font:** dùng Be Vietnam Pro hay font hệ thống?
-3. **Điều hướng:** 3 tab **Hôm nay · Trò chuyện · Nhìn lại**, hay giữ một màn hình chính với chat nổi như hiện tại?
-4. **Dark mode:** làm ngay từ đầu (em khuyên) hay làm sau?
-5. **Hình dáng "MoodSun"** làm nhân vật chính: đồng ý không?
-6. **Thứ tự làm lại:** (1) theme + component nền, (2) onboarding + đăng nhập, (3) check-in, (4) trang chủ "Hôm nay", (5) chat, (6) "Nhìn lại" (lịch sử, mood), (7) cài đặt và tài khoản.
+1. **Bảng màu mở rộng:** nền `canvas` trắng ấm và điểm nhấn `dawn` ấm, đã dùng (xem `src/styles/design_tokens.ts`).
+2. **Font:** Be Vietnam Pro (400, 500, 600), nạp bằng `@expo-google-fonts/be-vietnam-pro` trong `App.tsx`. Không đặt `fontWeight`, chọn họ font theo độ đậm.
+3. **Điều hướng:** 3 tab **Hôm nay · Trò chuyện · Nhìn lại** (`src/components/tab_bar.tsx`). Check-in, bài thở và cài đặt mở toàn màn hình. Không dùng thư viện điều hướng, chỉ dùng state.
+4. **Dark mode:** có từ đầu; `userInterfaceStyle` là `automatic`.
+5. **MoodSun:** mặt trời đổi độ cao theo mood (`src/components/mood_sun.tsx`); không có mức "xấu", chỉ có ánh sáng khác nhau.
+6. **Chi phí AI:** worker giới hạn 100 tin nhắn mỗi người mỗi ngày (giờ Việt Nam), đặt rộng để không chặn người đang cần nói chuyện; khi chạm giới hạn app nhắc số hỗ trợ.
 
 ## 16. Luồng khởi động và các nhánh đã chốt
 
-Thứ tự: **Đăng nhập → hồ sơ (tên gọi, xác nhận 18+) → "Nói thật" (điều khoản) → (các màn tiếp theo, đang làm lại).** App chỉ nối tới các màn đã làm lại; màn cũ không được nối lại cho tới khi được làm lại. Trong lúc đó `RebuildPlaceholderScreen` là màn dừng.
+Thứ tự: **Đăng nhập → hồ sơ (tên gọi, xác nhận 18+) → "Nói thật" (điều khoản) → mục tiêu (3 câu, bỏ qua được) → khung chính 3 tab.**
 
 - **Từ 18 tuổi trở lên:** lưu thời điểm xác nhận và tên gọi (nếu có), trên máy và đồng bộ lên server. Không hỏi lại ở các lần mở sau.
 - **Chưa đủ 18:** màn ấm áp, nút gọi 111, nút đăng xuất. Không lưu gì lên server. Có cờ **chỉ trên máy** để lần mở sau vẫn hiện màn này; có nút "Mình bấm nhầm, quay lại". Đây chỉ là rào mềm (xác nhận tuổi tự khai không chặn được ai muốn qua), không phải bảo đảm.

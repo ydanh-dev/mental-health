@@ -32,8 +32,11 @@ const timeNotes: Record<TimePeriod, string> = {
 };
 
 export function getTimeContext(): TimeContext {
-  const now = new Date();
-  const hour = now.getHours();
+  return getTimeContextAt(new Date());
+}
+
+export function getTimeContextAt(date: Date): TimeContext {
+  const hour = date.getHours();
   let period: TimePeriod;
 
   if (hour >= 0 && hour < 5) {

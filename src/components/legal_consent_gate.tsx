@@ -1,17 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { zoomIn } from '../styles/motion_presets';
 
 import { AnimatedIllustration } from './animated_illustration';
 import { AppButton } from './app_button';
 import { CONSENT_VERSION, consentContent as content } from '../data/consent_content';
+import { ScreenLoader } from './screen_loader';
 import { useAuth } from '../hooks/use_auth';
 import { getSupabaseClient, isSupabaseConfigured } from '../services/supabase';
-import { motion, space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
+import { space, type, useIllustrationHeight, useTheme } from '../styles/design_tokens';
 
 const storageKey = `solen/legal-consent-${CONSENT_VERSION}`;
-const enter = (delay: number) => FadeInDown.delay(delay).duration(motion.enter).reduceMotion(ReduceMotion.System);
+const enter = zoomIn;
 
 type LegalConsentGateProps = {
   children: ReactNode;
@@ -63,7 +65,7 @@ export function LegalConsentGate({ children }: LegalConsentGateProps) {
   };
 
   if (!isLoaded) {
-    return <View style={[styles.screen, { backgroundColor: colors.canvas }]} />;
+    return <ScreenLoader />;
   }
 
   if (hasAccepted) {

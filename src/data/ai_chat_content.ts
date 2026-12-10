@@ -1,6 +1,5 @@
 import type { ScoreResult } from "../hooks/use_scoring";
 import type { AIChatMessage } from "../services/ai_chat";
-import { describeOnboardingProfile } from "./onboarding_content";
 import type { OnboardingProfile } from "../types/onboarding";
 
 export const aiChatContent = {
@@ -52,27 +51,23 @@ function buildInitialAIChatMessage(
   scores?: ScoreResult | null,
   onboardingProfile?: OnboardingProfile | null,
 ) {
-  const hasOnboardingContext = Boolean(describeOnboardingProfile(onboardingProfile));
+  void onboardingProfile;
 
   if (!scores) {
-    return "Mình ở đây để lắng nghe. Khi bạn hoàn thành phần câu hỏi, mình sẽ hiểu hơn để đi cùng bạn.";
+    return "Chào bạn. Hôm nay sao rồi?";
+  }
+
+  if (scores.isCrisis) {
+    return "Mình thấy có điều gì đó đang nặng với bạn. Chưa muốn nói thì thôi, bạn cứ kể phần nào dễ nói trước cũng được.";
   }
 
   if (scores.needsDeepScreen) {
-    const mixedPattern = scores.phq9 > 9 && scores.gad7 > 9;
-
-    const contextLine = hasOnboardingContext
-      ? "Mình cũng sẽ nhớ những điều bạn đã chọn lúc bắt đầu, để không hỏi lại quá nhiều."
-      : "";
-
-    return mixedPattern
-      ? `Mình đã đọc phần vừa rồi. Có vẻ gần đây bạn đang vừa mệt, vừa phải giữ nhiều thứ cùng lúc. ${contextLine} Cứ kể thứ nào đang nặng nhất - không cần theo thứ tự gì cả.`.replace(/\s+/g, " ").trim()
-      : `Mình đã đọc phần vừa rồi. Gần đây có vẻ bạn đang không được nhẹ lắm. ${contextLine} Mình sẽ đi chậm cùng bạn - không vội đâu.`.replace(/\s+/g, " ").trim();
+    return "Dạo này chắc không nhẹ nhàng gì nhỉ. Bạn muốn kể từ đâu cũng được.";
   }
 
   if (scores.who5_pct <= 72) {
-    return "Mình đã đọc phần vừa rồi. Có vẻ bạn vẫn còn điểm tựa, nhưng hôm nay cũng có điều gì đó đang muốn được nói ra. Cứ bắt đầu từ thứ đang nổi lên nhất.";
+    return "Hôm nay trong đầu bạn đang có chuyện gì không?";
   }
 
-  return "Mình đã đọc phần vừa rồi. Nhìn chung bạn đang ổn - nhưng hẳn có lý do để mở cuộc trò chuyện này. Điều gì đang có trong đầu bạn lúc này?";
+  return "Hôm nay bạn có vẻ khá ổn. Mà chắc có chuyện gì nên bạn mới mở đây, đúng không?";
 }

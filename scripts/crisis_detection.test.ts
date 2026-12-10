@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { containsCrisisLanguage } from '../src/utils/crisis_detection';
+import { containsCrisisLanguage, containsHarmToOthersLanguage } from '../src/utils/crisis_detection';
 
 const shouldMatch = [
   'tôi muốn chết',
@@ -10,10 +10,17 @@ const shouldMatch = [
   'tự tử',
   'tôi hay tự làm đau bản thân',
   'I want to die',
+  'mình vừa tự làm đau mình',
+  'mình định cắt tay',
+  'muốn nhảy lầu',
 ];
 const shouldNotMatch = ['từ từ thôi', 'hôm nay vui', ''];
 
 shouldMatch.forEach((text) => assert.equal(containsCrisisLanguage(text), true, text));
 shouldNotMatch.forEach((text) => assert.equal(containsCrisisLanguage(text), false, text));
+
+assert.equal(containsHarmToOthersLanguage('mình nghĩ đến chuyện làm hại người khác'), true);
+assert.equal(containsHarmToOthersLanguage('muốn giết sếp'), true);
+assert.equal(containsHarmToOthersLanguage('hôm nay vui'), false);
 
 console.log('crisis_detection ok');

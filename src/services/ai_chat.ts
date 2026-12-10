@@ -19,10 +19,6 @@ export async function requestAIChat(
   onboardingProfile?: OnboardingProfile | null,
   displayName?: string,
 ): Promise<AIChatResponse> {
-  if (!scores) {
-    throw new Error("Bạn cần hoàn thành phần câu hỏi trước khi trò chuyện.");
-  }
-
   const message = await sendMessage(
     messages.slice(-12).map(({ content, role }) => ({
       content: content.slice(0, 1200),
