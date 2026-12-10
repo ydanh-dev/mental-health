@@ -11,7 +11,28 @@
     "plugins": [
       "expo-dev-client",
       "expo-apple-authentication",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "SolenWidget",
+              "displayName": "Solen",
+              "description": "Một câu nhỏ và người bạn Solen mỗi ngày",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     ],
     "ios": {
       "supportsTablet": true,
