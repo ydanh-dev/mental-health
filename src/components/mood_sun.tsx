@@ -4,19 +4,22 @@ import { easeOut } from '../styles/motion_presets';
 import Animated, { useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import type { Figure } from '../data/home_figures';
 import { useTheme } from '../styles/design_tokens';
 
 type MoodSunProps = {
   label: string;
   level: number;
   // Nhân vật thay cho quả cầu (xem home_figures.ts); null thì giữ quả cầu.
-  figure?: { size: number; source: number } | null;
+  figure?: Figure | null;
   poke?: number;
 };
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const LOW = 250;
 const HIGH = 150;
+// Đường chân nhân vật (toạ độ viewBox 360x340): thấp hơn đỉnh đồi trước một chút để đồi trước che chân.
+const GROUND = 296;
 const STARS: Array<[number, number, number]> = [
   [48, 70, 1.6],
   [96, 36, 1.2],
@@ -63,13 +66,15 @@ export function MoodSun({ figure = null, label, level, poke = 0 }: MoodSunProps)
 
   useEffect(() => {
     if (!reduceMotion) {
-      bob.value = withRepeat(withSequence(withTiming(1, { duration: 2200 }), withTiming(0, { duration: 2200 })), -1);
+      bob.value = withRepeat(withSequence(withTiming(1, { duration: 2400 }), withTiming(0, { duration: 2400 })), -1);
     }
   }, [bob, reduceMotion]);
 
-  const figureStyle = useAnimatedStyle(() => ({
-    top: (LOW + (HIGH - LOW) * progress.value - 16 * bump.value + bob.value * 6) * scale - figureSize / 2,
-  }));
+  // Nhân vật ngồi lọt giữa hai ngọn đồi, nên không được rời mặt đất: chỉ "thở" (co giãn quanh đáy) và nhích lên khi chạm.
+  const bottom = figure?.bottom ?? 0.77;
+  const figureTop = GROUND * scale - figureSize * bottom;
+  const liftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -16 * scale * bump.value }] }));
+  const breathStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: 1 + 0.03 * bob.value }, { scaleX: 1 - 0.012 * bob.value }] }));
 
   const sky = isNight ? (isDark ? '#22394A' : '#CBD9EA') : colors.brandSoft;
   const light = isNight ? (isDark ? '#F1E9CF' : '#F6DC8E') : colors.dawn;
@@ -120,12 +125,28 @@ export function MoodSun({ figure = null, label, level, poke = 0 }: MoodSunProps)
           <AnimatedCircle animatedProps={coreProps} cx="180" fill="url(#core)" r="46" />
         )}
         <Path d="M0 262C70 236 130 244 190 254S300 262 360 240V340H0Z" fill={isDark ? colors.brandSoft : colors.brandMid} opacity={0.75} />
-        <Path d="M0 298C80 272 150 286 210 292S320 294 360 274V340H0Z" fill={isDark ? colors.brandMid : colors.brand} opacity={0.88} />
-        <Ellipse cx="40" cy="285" fill="url(#haze)" rx="230" ry="62" />
-        <Ellipse cx="330" cy="300" fill="url(#haze)" rx="210" ry="56" />
-        <Rect fill="url(#fade)" height="76" width="360" y="266" />
       </Svg>
-      {figure ? <Animated.Image source={figure.source} style={[{ height: figureSize, left: (width - figureSize) / 2, position: 'absolute', width: figureSize }, figureStyle]} /> : null}
+      {figure ? (
+        <Animated.View style={[{ height: figureSize, left: (width - figureSize) / 2, position: 'absolute', top: figureTop, width: figureSize }, liftStyle]}>
+          <Animated.Image source={figure.source} style={[{ height: figureSize, transformOrigin: `50% ${bottom * 100}%`, width: figureSize }, breathStyle]} />
+        </Animated.View>
+      ) : null}
+      <Svg height="100%" pointerEvents="none" preserveAspectRatio="xMidYMin slice" style={StyleSheet.absoluteFill} viewBox="0 0 360 340" width="100%">
+        <Defs>
+          <RadialGradient id="haze2" cx="0.5" cy="0.5" r="0.5">
+            <Stop offset="0" stopColor={haze} stopOpacity="0.55" />
+            <Stop offset="1" stopColor={haze} stopOpacity="0" />
+          </RadialGradient>
+          <LinearGradient id="fade2" x1="0" x2="0" y1="0" y2="1">
+            <Stop offset="0" stopColor={colors.canvas} stopOpacity="0" />
+            <Stop offset="1" stopColor={colors.canvas} stopOpacity="1" />
+          </LinearGradient>
+        </Defs>
+        <Path d="M0 298C80 272 150 286 210 292S320 294 360 274V340H0Z" fill={isDark ? colors.brandMid : colors.brand} opacity={0.88} />
+        <Ellipse cx="40" cy="285" fill="url(#haze2)" rx="230" ry="62" />
+        <Ellipse cx="330" cy="300" fill="url(#haze2)" rx="210" ry="56" />
+        <Rect fill="url(#fade2)" height="76" width="360" y="266" />
+      </Svg>
     </View>
   );
 }

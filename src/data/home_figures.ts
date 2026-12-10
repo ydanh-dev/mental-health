@@ -1,29 +1,30 @@
 // Nhân vật dùng ở Home, Hồ sơ, Nhìn lại, Chat. Metro cần require tĩnh.
 const figures = {
-  cloud_calm: require('../../assets/widget/png/cloud_calm.png'),
-  cloud_rain: require('../../assets/widget/png/cloud_rain.png'),
-  grass_sprout: require('../../assets/widget/png/grass_sprout.png'),
-  moon_awake: require('../../assets/widget/png/moon_awake.png'),
-  moon_sleepy: require('../../assets/widget/png/moon_sleepy.png'),
-  moon_zzz: require('../../assets/widget/png/moon_zzz.png'),
-  sun_calm: require('../../assets/widget/png/sun_calm.png'),
-  sun_happy: require('../../assets/widget/png/sun_happy.png'),
-  sun_tender: require('../../assets/widget/png/sun_tender.png'),
+  cloud_calm: require('../../assets/widget/png/ui_cloud_calm.png'),
+  cloud_rain: require('../../assets/widget/png/ui_cloud_rain.png'),
+  grass_sprout: require('../../assets/widget/png/ui_grass_sprout.png'),
+  moon_awake: require('../../assets/widget/png/ui_moon_awake.png'),
+  moon_sleepy: require('../../assets/widget/png/ui_moon_sleepy.png'),
+  moon_zzz: require('../../assets/widget/png/ui_moon_zzz.png'),
+  sun_calm: require('../../assets/widget/png/ui_sun_calm.png'),
+  sun_happy: require('../../assets/widget/png/ui_sun_happy.png'),
+  sun_tender: require('../../assets/widget/png/ui_sun_tender.png'),
 } as const;
 
 export type FigureName = keyof typeof figures;
 
-// size: bội số so với cỡ gốc 150, vì mỗi ảnh chiếm phần khung khác nhau.
-const sizes: Record<FigureName, number> = {
-  cloud_calm: 1.4,
-  cloud_rain: 1.38,
-  grass_sprout: 1.25,
-  moon_awake: 1.45,
-  moon_sleepy: 1.45,
-  moon_zzz: 1.45,
-  sun_calm: 1.3,
-  sun_happy: 1.3,
-  sun_tender: 1.3,
+// size: bội số so với cỡ gốc 150, chọn sao cho thân nhân vật rộng khoảng 40% màn hình.
+// bottom: đáy thân nằm ở bao nhiêu phần chiều cao ảnh (đã đo từ ảnh), để đặt nhân vật ngồi đúng lên đồi.
+const metrics: Record<FigureName, { bottom: number; size: number }> = {
+  cloud_calm: { bottom: 0.755, size: 1.55 },
+  cloud_rain: { bottom: 0.78, size: 1.5 },
+  grass_sprout: { bottom: 0.848, size: 1.6 },
+  moon_awake: { bottom: 0.795, size: 1.55 },
+  moon_sleepy: { bottom: 0.795, size: 1.55 },
+  moon_zzz: { bottom: 0.795, size: 1.55 },
+  sun_calm: { bottom: 0.77, size: 1.75 },
+  sun_happy: { bottom: 0.77, size: 1.75 },
+  sun_tender: { bottom: 0.77, size: 1.75 },
 };
 
 export const sunLoaderSource: number = figures.sun_calm;
@@ -37,7 +38,7 @@ export function moodFigure(pct: number): number {
   return pct >= 72 ? figures.sun_happy : pct >= 50 ? figures.sun_calm : figures.sun_tender;
 }
 
-export type Figure = { size: number; source: number };
+export type Figure = { bottom: number; size: number; source: number };
 
 // Bạn đồng hành người dùng chọn ở Hồ sơ. 'random' là để Solen tự đổi; 'sun' là quả cầu mặt trời quen thuộc.
 export type Companion = 'cloud' | 'moon' | 'random' | 'sprout' | 'sun' | 'sunface';
@@ -58,7 +59,7 @@ const fixed: Record<Exclude<Companion, 'random' | 'sun'>, FigureName> = {
   sunface: 'sun_happy',
 };
 
-const asFigure = (name: FigureName): Figure => ({ size: sizes[name], source: figures[name] });
+const asFigure = (name: FigureName): Figure => ({ bottom: metrics[name].bottom, size: metrics[name].size, source: figures[name] });
 
 // Ngẫu nhiên: khoảng 40% lần là quả cầu mặt trời (trả về null), còn lại là một nhân vật hợp mức tâm trạng. Người dùng chọn cố định thì luôn hiện đúng bạn đó.
 export function pickFigure(level: number, isNight: boolean, companion: Companion = 'random', roll = Math.random()): Figure | null {

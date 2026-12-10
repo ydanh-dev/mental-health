@@ -78,7 +78,10 @@ if __name__ == '__main__':
         if f.endswith(('.svg', '.png')):
             os.remove(os.path.join(OUT, f))
     for n, v in S.items():
-        open(os.path.join(OUT, n + '.svg'), 'w').write(v)
+        open(os.path.join(OUT, n + '.svg'), 'w', encoding='utf-8').write(v)
+        # Bản dùng trong app: bỏ quầng sáng nền vì quầng đó lộ thành một đĩa phẳng trên nền tối.
+        flat = re.sub(r'<circle[^>]*fill="url\(#(?:h|m)\)"[^>]*/>', '', v)
+        open(os.path.join(OUT, 'ui_' + n + '.svg'), 'w', encoding='utf-8').write(flat)
     names = list(S); cell, gap, cols = 240, 12, 4
     side = cols * (cell + gap) + gap
     out = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side} {side}" width="{side}" height="{side}"><rect width="{side}" height="{side}" fill="#fff"/>'

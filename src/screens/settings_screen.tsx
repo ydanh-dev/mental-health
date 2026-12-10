@@ -14,7 +14,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import { AppButton } from '../components/app_button';
 import { Landscape } from '../components/landscape';
@@ -56,7 +56,7 @@ export function SettingsScreen({
   const hero = pickFigure(0.8, isDark, companion === 'random' ? 'sunface' : companion);
   const heroHeight = width * 0.62;
   const bounce = useSharedValue(0);
-  const bounceStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -bounce.value * 12 }, { scale: 1 + bounce.value * 0.04 }] }));
+  const bounceStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + bounce.value * 0.06 }] }));
 
   const save = async () => {
     await onSaveName(normalizeDisplayName(name) || null);
@@ -89,13 +89,7 @@ export function SettingsScreen({
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
-      <Landscape>
-        <Pressable accessibilityHint="Chạm để bạn ấy chào" accessibilityLabel="Bạn đồng hành của bạn" accessibilityRole="button" onPress={wave} style={styles.heroPress}>
-          {hero ? (
-            <Animated.Image entering={FadeIn.duration(300)} source={hero.source} style={[{ height: 150 * hero.size * 0.72, width: 150 * hero.size * 0.72 }, bounceStyle]} />
-          ) : null}
-        </Pressable>
-      </Landscape>
+      <Landscape figure={hero} figureStyle={bounceStyle} onFigurePress={wave} />
       <SafeAreaView style={styles.screen}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.screen}>
           <ScrollView contentContainerStyle={[styles.content, { paddingTop: heroHeight - space.xs }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -198,7 +192,6 @@ const styles = StyleSheet.create({
   companions: { gap: space.sm, paddingRight: space.screen },
   content: { gap: space.lg, paddingBottom: space.lg, paddingHorizontal: space.screen },
   footer: { padding: space.screen },
-  heroPress: { alignItems: 'center', justifyContent: 'center', marginTop: 56 },
   identity: { gap: 2, paddingBottom: space.xs },
   input: { borderRadius: radii.field, borderWidth: 1, fontFamily: fonts.regular, fontSize: 16, height: 52, paddingHorizontal: space.md, paddingVertical: 0, textAlignVertical: 'center' },
   orb: { borderRadius: radii.pill, height: 30, opacity: 0.9, width: 30 },

@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { AmbientGlow } from '../components/ambient_glow';
 import { Landscape } from '../components/landscape';
-import { figureSource, moodFigure } from '../data/home_figures';
+import { moodFigure, pickFigure } from '../data/home_figures';
 import { buildMoodInsight, getEntriesForMonth, getMonthRange } from '../data/mood_history_content';
 import { reviewContent as content, timePeriodLabels, todayContent } from '../data/today_content';
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
@@ -49,9 +49,7 @@ export function ReviewScreen({ entries }: ReviewScreenProps) {
 
     return (
       <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
-        <Landscape>
-          <Image source={figureSource('cloud_calm')} style={styles.emptyFigure} />
-        </Landscape>
+        <Landscape figure={pickFigure(0.6, false, 'cloud')} />
         <SafeAreaView style={styles.screen}>
           <View style={[styles.emptyWrap, { paddingTop: heroHeight - space.md }]}>
             <Text accessibilityRole="header" style={[type.title, { color: colors.ink }]}>{content.title}</Text>
@@ -174,7 +172,6 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) + space.md : space.md,
   },
   emptyDot: { borderRadius: 3, height: 6, width: 6 },
-  emptyFigure: { height: 180, marginTop: -16, width: 180 },
   emptyWrap: { flex: 1, gap: space.sm, paddingHorizontal: space.screen },
   figure: { alignItems: 'center', height: 40, justifyContent: 'center', width: 40 },
   month: { gap: space.xs, marginTop: space.sm },
