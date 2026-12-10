@@ -38,8 +38,8 @@
     "ios": {
       "supportsTablet": true,
       "usesAppleSignIn": true,
-      "bundleIdentifier": "com.hope2luv.solen-health",
-      "appleTeamId": "AD8BSQX9YK",
+      "bundleIdentifier": "com.hope2luv.solen",
+      "appleTeamId": "C8MY644AR6",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
