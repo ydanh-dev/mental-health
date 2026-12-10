@@ -25,7 +25,7 @@ export function AmbientGlow() {
             <Stop offset="1" stopColor={warm} stopOpacity="0" />
           </RadialGradient>
           <RadialGradient id="g_haze" cx="0.5" cy="0.5" r="0.5">
-            <Stop offset="0" stopColor={colors.brandMid} stopOpacity="0.5" />
+            <Stop offset="0" stopColor={colors.brandMid} stopOpacity="0.62" />
             <Stop offset="1" stopColor={colors.brandMid} stopOpacity="0" />
           </RadialGradient>
           <LinearGradient id="g_fade" x1="0" x2="0" y1="0" y2="1">
@@ -35,9 +35,11 @@ export function AmbientGlow() {
         </Defs>
         <Rect fill="url(#g_sky)" height="260" width="360" />
         <Ellipse cx="290" cy="70" fill="url(#g_glow)" rx="170" ry="130" />
-        <Ellipse cx="40" cy="190" fill="url(#g_haze)" rx="220" ry="58" />
-        <Ellipse cx="330" cy="215" fill="url(#g_haze)" rx="200" ry="50" />
-        <Rect fill="url(#g_fade)" height="110" width="360" y="150" />
+        <Ellipse cx="30" cy="150" fill="url(#g_haze)" rx="260" ry="44" />
+        <Ellipse cx="340" cy="176" fill="url(#g_haze)" rx="250" ry="46" />
+        <Ellipse cx="120" cy="206" fill="url(#g_haze)" rx="280" ry="50" />
+        <Ellipse cx="300" cy="232" fill="url(#g_haze)" rx="260" ry="44" />
+        <Rect fill="url(#g_fade)" height="90" width="360" y="170" />
       </Svg>
     </View>
   );

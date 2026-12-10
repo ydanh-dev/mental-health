@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { easeOut } from '../styles/motion_presets';
-import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Mask, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useTheme } from '../styles/design_tokens';
@@ -9,6 +9,8 @@ import { useTheme } from '../styles/design_tokens';
 type MoodSunProps = {
   label: string;
   level: number;
+  // Nhân vật thay cho quả cầu (xem home_figures.ts); null thì giữ quả cầu.
+  figure?: number | null;
   poke?: number;
 };
 
@@ -27,7 +29,7 @@ const STARS: Array<[number, number, number]> = [
 // Giao diện sáng là mặt trời, giao diện tối là mặt trăng khuyết (cùng kiểu toả mềm).
 // Nền ánh sáng mờ: mặt trời toả mềm (không viền cứng), vài lớp sương thay cho đồi, đáy tan vào nền.
 // level 0 là sát đường chân trời, 1 là lên cao. Không có mức "xấu", chỉ là ánh sáng khác nhau.
-export function MoodSun({ label, level, poke = 0 }: MoodSunProps) {
+export function MoodSun({ figure = null, label, level, poke = 0 }: MoodSunProps) {
   const { width } = useWindowDimensions();
   // Chiều cao theo tỉ lệ viewBox (360x340) để phần tan vào nền không bị cắt.
   const height = width * (340 / 360);
@@ -53,6 +55,21 @@ export function MoodSun({ label, level, poke = 0 }: MoodSunProps) {
   const glowProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value - 16 * bump.value }));
   const coreProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value - 16 * bump.value }));
   const cutProps = useAnimatedProps(() => ({ cy: LOW + (HIGH - LOW) * progress.value - 14 - 16 * bump.value }));
+
+  // Nhân vật bồng bềnh nhẹ quanh đúng chỗ quả cầu, và nhích lên khi chạm.
+  const scale = width / 360;
+  const figureSize = 150 * scale;
+  const bob = useSharedValue(0);
+
+  useEffect(() => {
+    if (!reduceMotion) {
+      bob.value = withRepeat(withSequence(withTiming(1, { duration: 2200 }), withTiming(0, { duration: 2200 })), -1);
+    }
+  }, [bob, reduceMotion]);
+
+  const figureStyle = useAnimatedStyle(() => ({
+    top: (LOW + (HIGH - LOW) * progress.value - 16 * bump.value - 75 + bob.value * 6) * scale,
+  }));
 
   const sky = isNight ? (isDark ? '#22394A' : '#CBD9EA') : colors.brandSoft;
   const light = isNight ? (isDark ? '#F1E9CF' : '#F6DC8E') : colors.dawn;
@@ -88,7 +105,7 @@ export function MoodSun({ label, level, poke = 0 }: MoodSunProps) {
         </Defs>
         <Rect fill="url(#sky)" height="340" width="360" />
         <AnimatedCircle animatedProps={glowProps} cx="180" fill="url(#glow)" r="170" />
-        {isNight ? (
+        {figure ? null : isNight ? (
           <>
             <Mask id="crescent">
               <Rect fill="#fff" height="340" width="360" />
@@ -106,6 +123,7 @@ export function MoodSun({ label, level, poke = 0 }: MoodSunProps) {
         <Ellipse cx="330" cy="300" fill="url(#haze)" rx="210" ry="56" />
         <Rect fill="url(#fade)" height="110" width="360" y="230" />
       </Svg>
+      {figure ? <Animated.Image source={figure} style={[{ height: figureSize, left: (width - figureSize) / 2, position: 'absolute', width: figureSize }, figureStyle]} /> : null}
     </View>
   );
 }

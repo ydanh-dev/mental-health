@@ -59,6 +59,19 @@ S = {
  'moon_tender': moon(oval(160,214,12) + st('M144 200 L172 192', 5) + st('M148 248 q10 -6 20 0', 5) + mcheek, heart(310,120,0.8)+star(96,130,0.7)),
 }
 
+# Nhân vật "cỏ": một mầm cỏ nhỏ ngồi trên gò đất, dùng cho Home thỉnh thoảng thay mặt trời.
+_blades = ''.join(f'<path d="{d}" fill="{c}"/>' for d, c in [
+    ('M168 200 Q158 135 148 104 Q186 138 192 200Z', '#5A9A8A'),
+    ('M198 196 Q204 112 226 84 Q224 142 216 196Z', '#7BB5A5'),
+    ('M232 200 Q250 146 278 130 Q258 170 246 202Z', '#5A9A8A'),
+])
+S['grass_sprout'] = svg(
+    '<circle cx="200" cy="215" r="170" fill="url(#h)"/>' + _blades
+    + '<path d="M84 290 Q84 192 200 192 Q316 192 316 290 Q316 340 200 340 Q84 340 84 290Z" fill="#8CC2B2"/>'
+    + cheeks(268, 58) + oval(170, 252, 14) + oval(230, 252, 14)
+    + f'<path d="M188 276 h24 q-2 16 -12 16 q-10 0 -12 -16z" fill="#8A3F36"/>'
+)
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
