@@ -39,22 +39,29 @@ export async function requestGroqChatCompletion({
     ? (await getSupabaseClient().auth.getSession()).data.session?.access_token
     : undefined;
 
-  const response = await fetch(chatEndpoint, {
-    body: JSON.stringify({
-      max_tokens: maxTokens,
-      messages,
-      model: groqModel,
-      // Model gpt-oss là model suy luận: giảm mức suy luận để token không bị dùng hết trước khi ra câu trả lời.
-      ...(groqModel.startsWith('openai/gpt-oss') && { reasoning_effort: 'low' }),
-      ...(responseFormat === 'json_object' && { response_format: { type: 'json_object' } }),
-      temperature,
-    }),
-    headers: {
-      'Content-Type': 'application/json',
-      ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
-    },
-    method: 'POST',
-  });
+  let response: Response;
+
+  try {
+    response = await fetch(chatEndpoint, {
+      body: JSON.stringify({
+        max_tokens: maxTokens,
+        messages,
+        model: groqModel,
+        // Model gpt-oss là model suy luận: giảm mức suy luận để token không bị dùng hết trước khi ra câu trả lời.
+        ...(groqModel.startsWith('openai/gpt-oss') && { reasoning_effort: 'low' }),
+        ...(responseFormat === 'json_object' && { response_format: { type: 'json_object' } }),
+        temperature,
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+        ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+      },
+      method: 'POST',
+    });
+  } catch {
+    // Mất mạng hoặc không tới được máy chủ: nói bằng lời thường, không hiện lỗi kỹ thuật.
+    throw new Error('Mình chưa kết nối được. Bạn kiểm tra mạng rồi bấm "Thử lại" nhé.');
+  }
 
   if (response.status === 429) {
     throw new Error('Hôm nay mình đã trò chuyện khá nhiều rồi. Bạn nghỉ một chút nhé. Nếu bạn đang cần người thật ngay, hãy gọi 115 hoặc Ngày Mai.');
@@ -62,14 +69,15 @@ export async function requestGroqChatCompletion({
 
   if (!response.ok) {
     const detail = await readGroqErrorDetail(response);
-    throw new Error(`Groq chat trả về lỗi ${response.status}${detail ? `: ${detail}` : ''}.`);
+    console.warn(`Groq chat lỗi ${response.status}${detail ? `: ${detail}` : ''}`);
+    throw new Error('Mình đang hơi trục trặc một chút. Bạn thử lại sau ít phút nhé.');
   }
 
   const data = await response.json();
   const content = data?.choices?.[0]?.message?.content;
 
   if (typeof content !== 'string') {
-    throw new Error('Groq chat không trả về nội dung hợp lệ.');
+    throw new Error('Mình chưa nghĩ ra câu trả lời. Bạn thử gửi lại nhé.');
   }
 
   return cleanReply(content);
