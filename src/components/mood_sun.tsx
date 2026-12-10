@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { easeOut } from '../styles/motion_presets';
 import Animated, { useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Mask, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useTheme } from '../styles/design_tokens';
 
@@ -10,7 +10,7 @@ type MoodSunProps = {
   label: string;
   level: number;
   // Nhân vật thay cho quả cầu (xem home_figures.ts); null thì giữ quả cầu.
-  figure?: number | null;
+  figure?: { size: number; source: number } | null;
   poke?: number;
 };
 
@@ -58,7 +58,7 @@ export function MoodSun({ figure = null, label, level, poke = 0 }: MoodSunProps)
 
   // Nhân vật bồng bềnh nhẹ quanh đúng chỗ quả cầu, và nhích lên khi chạm.
   const scale = width / 360;
-  const figureSize = 150 * scale;
+  const figureSize = 150 * scale * (figure?.size ?? 1);
   const bob = useSharedValue(0);
 
   useEffect(() => {
@@ -68,7 +68,7 @@ export function MoodSun({ figure = null, label, level, poke = 0 }: MoodSunProps)
   }, [bob, reduceMotion]);
 
   const figureStyle = useAnimatedStyle(() => ({
-    top: (LOW + (HIGH - LOW) * progress.value - 16 * bump.value - 75 + bob.value * 6) * scale,
+    top: (LOW + (HIGH - LOW) * progress.value - 16 * bump.value + bob.value * 6) * scale - figureSize / 2,
   }));
 
   const sky = isNight ? (isDark ? '#22394A' : '#CBD9EA') : colors.brandSoft;
@@ -119,11 +119,13 @@ export function MoodSun({ figure = null, label, level, poke = 0 }: MoodSunProps)
         ) : (
           <AnimatedCircle animatedProps={coreProps} cx="180" fill="url(#core)" r="46" />
         )}
+        <Path d="M0 262C70 236 130 244 190 254S300 262 360 240V340H0Z" fill={isDark ? colors.brandSoft : colors.brandMid} opacity={0.75} />
+        <Path d="M0 298C80 272 150 286 210 292S320 294 360 274V340H0Z" fill={isDark ? colors.brandMid : colors.brand} opacity={0.88} />
         <Ellipse cx="40" cy="285" fill="url(#haze)" rx="230" ry="62" />
         <Ellipse cx="330" cy="300" fill="url(#haze)" rx="210" ry="56" />
-        <Rect fill="url(#fade)" height="110" width="360" y="230" />
+        <Rect fill="url(#fade)" height="76" width="360" y="266" />
       </Svg>
-      {figure ? <Animated.Image source={figure} style={[{ height: figureSize, left: (width - figureSize) / 2, position: 'absolute', width: figureSize }, figureStyle]} /> : null}
+      {figure ? <Animated.Image source={figure.source} style={[{ height: figureSize, left: (width - figureSize) / 2, position: 'absolute', width: figureSize }, figureStyle]} /> : null}
     </View>
   );
 }

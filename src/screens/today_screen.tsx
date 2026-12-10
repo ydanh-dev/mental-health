@@ -87,7 +87,7 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
               entering={zoomIn()}
               exiting={zoomOut}
               key={poke}
-              style={[type.callout, styles.nudge, { color: colors.inkSoft }]}
+              style={[type.callout, styles.nudge, { backgroundColor: colors.surface, color: colors.ink }]}
             >
               {nudge}
             </Animated.Text>
@@ -126,6 +126,6 @@ const styles = StyleSheet.create({
   greeting: { flex: 1 },
   header: { alignItems: 'center', flexDirection: 'row', gap: space.sm, justifyContent: 'space-between' },
   screen: { flex: 1 },
-  nudge: { textAlign: 'center' },
+  nudge: { alignSelf: 'center', borderRadius: radii.card, maxWidth: 280, marginBottom: space.lg, overflow: 'hidden', paddingHorizontal: space.md, paddingVertical: space.xs, textAlign: 'center' },
   sunSpace: { height: 180, justifyContent: 'flex-end' },
 });
