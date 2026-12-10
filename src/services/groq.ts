@@ -76,6 +76,16 @@ export async function requestGroqChatCompletion({
 }
 
 // Model đôi khi chèn ký tự vô hình hoặc hàng loạt dòng trống: bỏ hết, giữ tối đa một dòng trống giữa các đoạn.
+const GENERIC_CLOSER = /^(nếu (bạn )?(muốn|cần)[^.?!]*(mình|tôi)[^.?!]*|(mình|tôi) (luôn )?(sẵn sàng|ở đây|lắng nghe)[^.?!]*)[.!]?$/i;
+
+// Bỏ câu kết sáo ("Nếu muốn nói thêm, mình sẵn sàng nghe") khi trước đó đã có câu nội dung.
+export function stripGenericCloser(text: string) {
+  const sentences = text.match(/[^.?!]+[.?!]*\s*/g) ?? [text];
+  const last = sentences[sentences.length - 1]?.trim() ?? '';
+
+  return sentences.length > 1 && GENERIC_CLOSER.test(last) ? sentences.slice(0, -1).join('').trim() : text;
+}
+
 export function cleanReply(text: string) {
   return text
     .replace(/[\u200B-\u200D\uFEFF\uFFFC\u00A0]/g, ' ')
@@ -100,7 +110,7 @@ export async function sendMessage(
         ? buildHarmOthersSystemPrompt()
         : buildSystemPrompt(scores, getTimeContext(), onboardingProfile, displayName);
 
-  return requestGroqChatCompletion({
+  const reply = await requestGroqChatCompletion({
     messages: [
       { content: systemPrompt, role: 'system' },
       ...messages.map(({ content, role }) => ({
@@ -111,6 +121,8 @@ export async function sendMessage(
     responseFormat: 'text',
     temperature: isSafetyMode ? 0.3 : 0.85,
   });
+
+  return isSafetyMode ? reply.replace(/^Tôi /, 'Mình ') : stripGenericCloser(reply);
 }
 
 async function readGroqErrorDetail(response: Response): Promise<string> {

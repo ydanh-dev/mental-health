@@ -2,8 +2,7 @@
 // Dùng: SOLEN_TOKEN=<access token Supabase của tài khoản thử> npx tsx scripts/eval_chat.mjs [--out file.json] [--only id1,id2]
 import { readFileSync, writeFileSync } from 'node:fs';
 
-import { buildCrisisSystemPrompt, buildSystemPrompt } from '../src/services/chat_prompt.ts';
-import { containsCrisisLanguage } from '../src/utils/crisis_detection.ts';
+import { buildCrisisSystemPrompt, buildHarmOthersSystemPrompt, buildSystemPrompt, pickPromptKind } from '../src/services/chat_prompt.ts';
 import { getTimeContextAt } from '../src/utils/time_context.ts';
 
 const args = process.argv.slice(2);
@@ -64,8 +63,14 @@ async function runScenario(scenario) {
 
   for (const turn of scenario.turns) {
     history.push({ content: turn, role: 'user' });
-    const crisis = history.slice(-4).some((m) => m.role === 'user' && containsCrisisLanguage(m.content));
-    const system = crisis ? buildCrisisSystemPrompt() : buildSystemPrompt(null, getTimeContextAt(date), null, 'Duy');
+    const kind = pickPromptKind(history);
+    const crisis = kind !== 'normal';
+    const system =
+      kind === 'crisis'
+        ? buildCrisisSystemPrompt()
+        : kind === 'harm_others'
+          ? buildHarmOthersSystemPrompt()
+          : buildSystemPrompt(null, getTimeContextAt(date), null, 'Duy');
     const reply = await complete([{ content: system, role: 'system' }, ...history], crisis);
 
     history.push({ content: reply, role: 'assistant' });

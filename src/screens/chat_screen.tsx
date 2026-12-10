@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -77,15 +78,32 @@ export function ChatScreen({ displayName, profile, scores }: ChatScreenProps) {
               <Text style={[type.body, { color: colors.inkSoft }]}>{content.historyEmpty}</Text>
             ) : (
               chat.conversations.map((conversation) => (
-                <OptionTile
-                  isSelected={conversation.id === chat.activeId}
-                  key={conversation.id}
-                  onPress={() => {
-                    chat.select(conversation.id);
-                    setShowList(false);
-                  }}
-                  title={conversation.title}
-                />
+                <View key={conversation.id} style={styles.listRow}>
+                  <View style={styles.listTile}>
+                    <OptionTile
+                      isSelected={conversation.id === chat.activeId}
+                      onPress={() => {
+                        chat.select(conversation.id);
+                        setShowList(false);
+                      }}
+                      title={conversation.title}
+                    />
+                  </View>
+                  <Pressable
+                    accessibilityLabel={`${content.deleteChat}: ${conversation.title}`}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    onPress={() =>
+                      Alert.alert(content.deleteChat, content.deleteChatMessage, [
+                        { style: 'cancel', text: content.cancel },
+                        { onPress: () => chat.remove(conversation.id), style: 'destructive', text: content.deleteChat },
+                      ])
+                    }
+                    style={styles.deleteButton}
+                  >
+                    <Text style={[type.callout, { color: colors.care }]}>{content.deleteChat}</Text>
+                  </Pressable>
+                </View>
               ))
             )}
           </ScrollView>
@@ -172,6 +190,9 @@ function TextAction({ label, onPress }: { label: string; onPress: () => void }) 
 }
 
 const styles = StyleSheet.create({
+  deleteButton: { alignItems: 'center', justifyContent: 'center', minHeight: 44, minWidth: 44 },
+  listRow: { alignItems: 'center', flexDirection: 'row', gap: space.xs },
+  listTile: { flex: 1 },
   action: { alignItems: 'center', justifyContent: 'center', minHeight: 44, paddingHorizontal: space.xs },
   bubble: { borderRadius: radii.card, maxWidth: '86%', paddingHorizontal: space.md, paddingVertical: space.sm },
   composer: { alignItems: 'flex-end', flexDirection: 'row', gap: space.xs, paddingBottom: space.sm, paddingHorizontal: space.screen, paddingTop: space.xs },

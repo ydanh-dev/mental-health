@@ -4,6 +4,7 @@ import { buildInitialAIChatMessages } from '../data/ai_chat_content';
 import { requestAIChat, type AIChatMessage } from '../services/ai_chat';
 import {
   createConversation,
+  deleteConversation,
   insertMessage,
   loadConversations,
   makeTitle,
@@ -158,6 +159,15 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
     isLoading,
     isSending,
     messages,
+    remove: async (id: string) => {
+      try {
+        await deleteConversation(id);
+        setConversations((list) => list.filter((item) => item.id !== id));
+        setActiveId((current) => (current === id ? null : current));
+      } catch (removeError) {
+        setError(removeError instanceof Error ? removeError.message : 'Không xoá được đoạn chat.');
+      }
+    },
     retry,
     send,
     select: setActiveId,

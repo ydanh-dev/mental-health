@@ -83,6 +83,14 @@ export async function updateConversationTitle(conversationId: string, title: str
   }
 }
 
+export async function deleteConversation(conversationId: string) {
+  const { error } = await getSupabaseClient().from('ai_chat_conversations').delete().eq('id', conversationId);
+
+  if (error) {
+    throw new Error(`Không xoá được đoạn chat: ${error.message}`);
+  }
+}
+
 export async function loadConversations(userId: string): Promise<ChatConversation[]> {
   const client = getSupabaseClient();
   const { data: rows, error } = await client

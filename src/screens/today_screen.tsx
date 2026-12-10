@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { zoomIn } from '../styles/motion_presets';
@@ -15,7 +16,7 @@ type TodayScreenProps = {
   entries: MoodEntry[];
   onBreathe: () => void;
   onCheckIn: () => void;
-  onOpenSettings: () => void;
+  onOpenSettings: (origin: { x: number; y: number }) => void;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -26,6 +27,10 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
   const enter = zoomIn;
   const isToday = latest ? Date.now() - new Date(latest.timestamp).getTime() < DAY_MS : false;
   const showCrisis = Boolean(latest?.isCrisis && isToday);
+  const avatarRef = useRef<View>(null);
+  const openSettings = () => {
+    avatarRef.current?.measureInWindow((x, y, width, height) => onOpenSettings({ x: x + width / 2, y: y + height / 2 }));
+  };
   const initial = (displayName?.trim().charAt(0) || 'S').toUpperCase();
 
   return (
@@ -40,7 +45,8 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
           <Pressable
             accessibilityLabel={content.settings}
             accessibilityRole="button"
-            onPress={onOpenSettings}
+            onPress={openSettings}
+            ref={avatarRef}
             style={[styles.avatar, { backgroundColor: colors.brandSoft }]}
           >
             <Text style={[type.headline, { color: colors.brand, fontFamily: fonts.semibold }]}>{initial}</Text>
