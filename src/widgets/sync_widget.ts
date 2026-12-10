@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import type { MoodEntry } from '../types/mood_history';
 import SolenWidget from './solen_widget';
 import { widgetArtSources } from './widget_art';
-import { buildEntry, timelineDates, type WidgetArt } from './widget_content';
+import { buildEntry, buildPool, timelineDates, type WidgetArt } from './widget_content';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -57,12 +57,15 @@ export async function syncWidget(entries: MoodEntry[]) {
 
     SolenWidget.updateTimeline(
       timelineDates(now, 7).map((date) => {
-        const entry = buildEntry({ date, hasCheckedInToday: hasCheckedInToday && date.getDate() === now.getDate(), who5Pct: latest?.who5_pct });
+        const input = { date, hasCheckedInToday: hasCheckedInToday && date.getDate() === now.getDate(), who5Pct: latest?.who5_pct };
+        const entry = buildEntry(input);
 
         return {
           date,
           props: {
+            idx: 0,
             image: paths[entry.art],
+            pool: buildPool(input).map((item) => ({ image: paths[item.art], quote: item.quote })),
             lockQuote: entry.lockQuote,
             lockSymbol: entry.lockSymbol,
             quote: entry.quote,

@@ -1,9 +1,10 @@
 import { AccessoryWidgetBackground, Button, HStack, Image, Label, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
   aspectRatio,
+  background,
   buttonStyle,
   containerBackground,
-  controlSize,
+  fixedSize,
   font,
   foregroundStyle,
   frame,
@@ -11,16 +12,22 @@ import {
   multilineTextAlignment,
   padding,
   resizable,
+  shapes,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
+type PoolItem = { image: string; quote: string };
+
 export type SolenWidgetProps = {
+  idx: number;
   image: string;
   lockQuote: string;
   lockSymbol: string;
+  // Các biểu cảm và câu để xoay vòng khi chạm vào nhân vật.
+  pool: PoolItem[];
   quote: string;
-  // Ảnh dùng cho ba nút phản ứng nhanh trên widget cỡ vừa.
+  // Ảnh cho ba nút phản ứng nhanh trên widget cỡ vừa.
   reactImages: { heavy: string; ok: string; tired: string };
 };
 
@@ -29,10 +36,12 @@ const SolenWidget = (props: SolenWidgetProps, environment: WidgetEnvironment) =>
   'widget';
 
   const isDark = environment.colorScheme === 'dark';
-  const ink = isDark ? '#F1E9CF' : '#2B3A35';
-  const background = isDark ? '#12201C' : '#F6F4EE';
+  const ink = isDark ? '#F6EBD3' : '#4A3426';
+  const canvas = isDark ? '#2B3D37' : '#FBEBD6';
+  const pill = isDark ? '#41584F' : '#F2D2AA';
   const family = environment.widgetFamily;
   const open = widgetURL('mentalhealth://');
+  const rounded = (size: number, weight: 'medium' | 'semibold' | 'bold') => font({ design: 'rounded', size, weight });
 
   if (family === 'accessoryInline') {
     return <Label title={props.lockQuote} systemImage={props.lockSymbol as 'sun.max.fill'} modifiers={[lineLimit(1)]} />;
@@ -52,25 +61,41 @@ const SolenWidget = (props: SolenWidgetProps, environment: WidgetEnvironment) =>
     return (
       <HStack spacing={8} modifiers={[open]}>
         <Image systemName={props.lockSymbol as 'sun.max.fill'} size={28} />
-        <Text modifiers={[font({ size: 14, weight: 'semibold' }), lineLimit(3), multilineTextAlignment('leading')]}>{props.lockQuote}</Text>
+        <Text modifiers={[rounded(14, 'semibold'), lineLimit(3), multilineTextAlignment('leading')]}>{props.lockQuote}</Text>
       </HStack>
     );
   }
 
+  // Chạm vào nhân vật: đổi sang biểu cảm và câu kế tiếp trong pool.
+  const poke = () => {
+    const next = (props.idx + 1) % props.pool.length;
+
+    return { ...props, idx: next, image: props.pool[next].image, quote: props.pool[next].quote };
+  };
   const react = (image: string, quote: string) => () => ({ ...props, image, quote });
+  const art = (size: number) => (
+    <Button target="poke" onPress={poke} modifiers={[buttonStyle('plain')]}>
+      <Image uiImage={props.image} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ height: size, width: size })]} />
+    </Button>
+  );
+  const chip = (label: string, target: string, image: string, quote: string) => (
+    <Button target={target} onPress={react(image, quote)} modifiers={[buttonStyle('plain')]}>
+      <Text modifiers={[rounded(13, 'semibold'), foregroundStyle(ink), lineLimit(1), fixedSize(), padding({ horizontal: 12, vertical: 6 }), background(pill, shapes.capsule())]}>
+        {label}
+      </Text>
+    </Button>
+  );
 
   if (family === 'systemMedium') {
     return (
-      <HStack spacing={4} modifiers={[padding({ all: 10 }), containerBackground(background, 'widget'), open]}>
-        <Image uiImage={props.image} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ height: 132, width: 132 })]} />
+      <HStack spacing={6} modifiers={[padding({ all: 12 }), containerBackground(canvas, 'widget'), open]}>
+        {art(128)}
         <VStack alignment="leading" spacing={10}>
-          <Text modifiers={[font({ size: 18, weight: 'semibold' }), foregroundStyle(ink), lineLimit(4), multilineTextAlignment('leading')]}>
-            {props.quote}
-          </Text>
+          <Text modifiers={[rounded(18, 'bold'), foregroundStyle(ink), lineLimit(4), multilineTextAlignment('leading')]}>{props.quote}</Text>
           <HStack spacing={6}>
-            <Button label="Ổn" target="ok" onPress={react(props.reactImages.ok, 'Vậy là tốt rồi, giữ nhịp này nhé.')} modifiers={[buttonStyle('bordered'), controlSize('small')]} />
-            <Button label="Hơi mệt" target="tired" onPress={react(props.reactImages.tired, 'Nghỉ một chút đi, mình ở đây.')} modifiers={[buttonStyle('bordered'), controlSize('small')]} />
-            <Button label="Nặng lòng" target="heavy" onPress={react(props.reactImages.heavy, 'Mình ngồi cạnh bạn nhé.')} modifiers={[buttonStyle('bordered'), controlSize('small')]} />
+            {chip('Ổn', 'ok', props.reactImages.ok, 'Vậy là tốt rồi, giữ nhịp này nhé.')}
+            {chip('Mệt', 'tired', props.reactImages.tired, 'Nghỉ một chút đi, mình ở đây.')}
+            {chip('Nặng', 'heavy', props.reactImages.heavy, 'Mình ngồi cạnh bạn nhé.')}
           </HStack>
         </VStack>
       </HStack>
@@ -78,11 +103,9 @@ const SolenWidget = (props: SolenWidgetProps, environment: WidgetEnvironment) =>
   }
 
   return (
-    <VStack spacing={2} modifiers={[padding({ all: 8 }), containerBackground(background, 'widget'), open]}>
-      <Image uiImage={props.image} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ height: 104, width: 104 })]} />
-      <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(ink), lineLimit(3), multilineTextAlignment('center')]}>
-        {props.quote}
-      </Text>
+    <VStack spacing={2} modifiers={[padding({ all: 10 }), containerBackground(canvas, 'widget'), open]}>
+      {art(100)}
+      <Text modifiers={[rounded(13, 'bold'), foregroundStyle(ink), lineLimit(3), multilineTextAlignment('center')]}>{props.quote}</Text>
     </VStack>
   );
 };

@@ -88,3 +88,16 @@ export function timelineDates(now: Date, days = 7) {
 
   return out;
 }
+
+// Các biểu cảm và câu xoay vòng khi người dùng chạm vào nhân vật trên widget.
+export function buildPool(input: PickInput, size = 5): Array<{ art: WidgetArt; quote: string }> {
+  const { who5Pct } = input;
+  const arts: WidgetArt[] =
+    who5Pct === undefined || who5Pct >= 50
+      ? who5Pct !== undefined && who5Pct >= 72
+        ? ['sun_happy', 'sun_joy', 'sun_proud', 'sun_wave', 'sun_calm']
+        : ['sun_calm', 'cloud_calm', 'sun_happy', 'sun_wave', 'sun_tired']
+      : ['sun_tender', 'sun_hug', 'cloud_rain', 'sun_calm', 'sun_breathe'];
+
+  return arts.slice(0, size).map((art, i) => ({ art, quote: quoteFor(who5Pct, input.date, i + 1) }));
+}
