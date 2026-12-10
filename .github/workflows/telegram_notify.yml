@@ -11,8 +11,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - name: Prepare info
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "TIME=$(TZ=Asia/Ho_Chi_Minh date '+%H:%M %d/%m/%Y')" >> "$GITHUB_ENV"
+          PR=$(echo "$MSG" | grep -oE '#[0-9]+' | head -1 | tr -d '#')
+          echo "PR_NUM=$PR" >> "$GITHUB_ENV"
 
       - name: Send Telegram Message
         uses: appleboy/telegram-action@master
@@ -21,10 +27,17 @@ jobs:
           token: ${{ secrets.TELEGRAM_TOKEN }}
           format: markdown
           message: |
-            *🚀 CODE ĐÃ ĐƯỢC MERGE THÀNH CÔNG!*
+            *✅ Deployment Notification*
+            ━━━━━━━━━━━━━━━━━━
+            *Repository:* `${{ github.repository }}`
+            *Branch:* `${{ github.ref_name }}`
+            *Author:* `${{ github.actor }}`
+            *Pull Request:* [#${{ env.PR_NUM }}](${{ github.server_url }}/${{ github.repository }}/pull/${{ env.PR_NUM }})
+            *Commit:* [${{ env.SHORT_SHA }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
+            *Time:* `${{ env.TIME }}` (GMT+7)
 
-            👤 *Người thực hiện:* `${{ github.actor }}`
-            📁 *Repository:* `${{ github.repository }}`
-            🌿 *Branch:* `${{ github.ref_name }}`
-            📝 *Nội dung Commit:* 
-            > ${{ github.event.head_commit.message }}
+            *Changes*
+            ```
+            ${{ github.event.head_commit.message }}
+            ```
+            [Compare changes](${{ github.event.compare }}) · [View workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
