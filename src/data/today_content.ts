@@ -20,7 +20,6 @@ export const todayContent = {
 
     return hour < 18 ? `Chào buổi chiều${who}` : `Chào buổi tối${who}`;
   },
-  nudges: ['Mình đây, đang cùng bạn.', 'Nắng lên chậm cũng được.', 'Hít một hơi dài nhé.', 'Hôm nay bạn đã cố rồi.'],
   settings: 'Mở cài đặt',
   sun: (who5Pct: number) =>
     who5Pct >= 72

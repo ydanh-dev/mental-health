@@ -8,6 +8,7 @@ import { AppButton } from '../components/app_button';
 import { CrisisCard } from '../components/crisis_card';
 import { MoodSun } from '../components/mood_sun';
 import { buildMoodInsight } from '../data/mood_history_content';
+import { quoteFor } from '../data/daily_quotes';
 import { todayContent as content } from '../data/today_content';
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
 import type { MoodEntry } from '../types/mood_history';
@@ -30,7 +31,7 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
   const showCrisis = Boolean(latest?.isCrisis && isToday);
   const [poke, setPoke] = useState(0);
   const [showNudge, setShowNudge] = useState(false);
-  const nudge = showNudge && poke > 0 ? content.nudges[(poke - 1) % content.nudges.length] : null;
+  const nudge = showNudge && poke > 0 ? quoteFor(latest?.who5_pct, new Date(), poke - 1) : null;
   useEffect(() => {
     if (poke === 0) {
       return;
