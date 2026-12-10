@@ -27,7 +27,8 @@
                   "accessoryCircular",
                   "accessoryRectangular",
                   "accessoryInline"
-                ]
+                ],
+                "contentMarginsDisabled": true
               }
             }
           ]

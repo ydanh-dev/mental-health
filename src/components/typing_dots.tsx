@@ -13,17 +13,17 @@ import Animated, {
 import { useTheme } from '../styles/design_tokens';
 
 // Ba chấm "đang nghĩ" nhịp chậm. Khi bật "Giảm chuyển động" thì đứng yên.
-export function TypingDots() {
+export function TypingDots({ color }: { color?: string }) {
   return (
     <View accessibilityLabel="Đang soạn" accessible style={styles.row}>
       {[0, 1, 2].map((index) => (
-        <Dot delay={index * 180} key={index} />
+        <Dot color={color} delay={index * 180} key={index} />
       ))}
     </View>
   );
 }
 
-function Dot({ delay }: { delay: number }) {
+function Dot({ color, delay }: { color?: string; delay: number }) {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const level = useSharedValue(0.3);
@@ -42,7 +42,7 @@ function Dot({ delay }: { delay: number }) {
 
   const style = useAnimatedStyle(() => ({ opacity: level.value }));
 
-  return <Animated.View style={[styles.dot, { backgroundColor: colors.brand }, style]} />;
+  return <Animated.View style={[styles.dot, { backgroundColor: color ?? colors.brand }, style]} />;
 }
 
 const styles = StyleSheet.create({

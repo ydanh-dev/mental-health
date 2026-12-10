@@ -5,6 +5,8 @@ export const chatScreenContent = {
   deleteChat: 'Xoá',
   deleteChatMessage: 'Đoạn chat này sẽ bị xoá vĩnh viễn, không khôi phục được.',
   cancel: 'Huỷ',
+  freshTitle: 'Hôm nay bạn muốn kể gì?',
+  starters: ['Mình hơi mệt', 'Mình đang lo chuyện sắp tới', 'Mình chỉ muốn nói chuyện chút'],
   historyEmpty: 'Chưa có đoạn chat nào.',
   newChat: 'Đoạn mới',
   placeholder: 'Hôm nay trong lòng bạn đang có gì?',

@@ -57,6 +57,7 @@ export const breathingContent = {
 export const settingsContent = {
   about: 'Solen là AI, không phải người thật hay chuyên gia. Không có ai đọc tin nhắn của bạn lúc bạn nhắn.',
   close: 'Đóng',
+  companion: 'Bạn đồng hành',
   clearHistory: 'Xoá lịch sử cảm xúc',
   clearHistoryMessage: 'Toàn bộ lịch sử sẽ bị xoá khỏi thiết bị này và tài khoản của bạn. Không thể khôi phục.',
   deleteAccount: 'Xoá tài khoản và dữ liệu',

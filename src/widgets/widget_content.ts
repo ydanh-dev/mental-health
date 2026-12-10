@@ -59,14 +59,33 @@ export function pickNeutralArt(date: Date): WidgetArt {
   return hour >= 18 || hour < 5 ? 'moon_sleepy' : 'sun_calm';
 }
 
-export type WidgetEntry = { art: WidgetArt; lockArt: WidgetArt; lockQuote: string; quote: string };
+export type WidgetScene = 'dawn' | 'day' | 'dusk' | 'night';
+
+// Khung cảnh nền theo giờ: sáng sớm, ban ngày, hoàng hôn, đêm.
+export function pickScene(date: Date): WidgetScene {
+  const hour = date.getHours();
+
+  if (hour >= 5 && hour < 9) {
+    return 'dawn';
+  }
+
+  if (hour >= 9 && hour < 17) {
+    return 'day';
+  }
+
+  return hour >= 17 && hour < 21 ? 'dusk' : 'night';
+}
+
+export type WidgetEntry = { art: WidgetArt; lockArt: WidgetArt; lockQuote: string; lockSymbol: string; quote: string; scene: WidgetScene };
 
 export function buildEntry(input: PickInput, step = 0): WidgetEntry {
   return {
     art: pickArt(input),
     lockArt: pickNeutralArt(input.date),
     lockQuote: quoteFor(60, input.date, step),
+    lockSymbol: pickNeutralArt(input.date).startsWith('moon') ? 'moon.stars.fill' : 'sun.max.fill',
     quote: quoteFor(input.who5Pct, input.date, step),
+    scene: pickScene(input.date),
   };
 }
 
@@ -86,4 +105,17 @@ export function timelineDates(now: Date, days = 7) {
   }
 
   return out;
+}
+
+// Các biểu cảm và câu xoay vòng khi người dùng chạm vào nhân vật trên widget.
+export function buildPool(input: PickInput, size = 5): Array<{ art: WidgetArt; quote: string }> {
+  const { who5Pct } = input;
+  const arts: WidgetArt[] =
+    who5Pct === undefined || who5Pct >= 50
+      ? who5Pct !== undefined && who5Pct >= 72
+        ? ['sun_happy', 'sun_joy', 'sun_proud', 'sun_wave', 'sun_calm']
+        : ['sun_calm', 'cloud_calm', 'sun_happy', 'sun_wave', 'sun_tired']
+      : ['sun_tender', 'sun_hug', 'cloud_rain', 'sun_calm', 'sun_breathe'];
+
+  return arts.slice(0, size).map((art, i) => ({ art, quote: quoteFor(who5Pct, input.date, i + 1) }));
 }

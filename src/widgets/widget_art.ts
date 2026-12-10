@@ -1,7 +1,9 @@
-import type { WidgetArt } from './widget_content';
+import type { WidgetArt, WidgetScene } from './widget_content';
 
 // Metro cần require tĩnh, nên liệt kê hết từng ảnh.
-export const widgetArtSources: Record<WidgetArt, number> = {
+export type SceneKey = `scene_${WidgetScene}_${'medium' | 'small'}`;
+
+export const widgetArtSources: Record<SceneKey | WidgetArt, number> = {
   cloud_calm: require('../../assets/widget/png/cloud_calm.png'),
   cloud_rain: require('../../assets/widget/png/cloud_rain.png'),
   moon_awake: require('../../assets/widget/png/moon_awake.png'),
@@ -18,4 +20,12 @@ export const widgetArtSources: Record<WidgetArt, number> = {
   sun_tender: require('../../assets/widget/png/sun_tender.png'),
   sun_tired: require('../../assets/widget/png/sun_tired.png'),
   sun_wave: require('../../assets/widget/png/sun_wave.png'),
+  scene_dawn_medium: require('../../assets/widget/png/scene_dawn_medium.png'),
+  scene_dawn_small: require('../../assets/widget/png/scene_dawn_small.png'),
+  scene_day_medium: require('../../assets/widget/png/scene_day_medium.png'),
+  scene_day_small: require('../../assets/widget/png/scene_day_small.png'),
+  scene_dusk_medium: require('../../assets/widget/png/scene_dusk_medium.png'),
+  scene_dusk_small: require('../../assets/widget/png/scene_dusk_small.png'),
+  scene_night_medium: require('../../assets/widget/png/scene_night_medium.png'),
+  scene_night_small: require('../../assets/widget/png/scene_night_small.png'),
 };

@@ -1,9 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { TypingDots } from './typing_dots';
 import { fonts, motion, radii, space, type, useTheme } from '../styles/design_tokens';
+import { zoomIn, zoomOut } from '../styles/motion_presets';
 
 type AppButtonProps = {
   disabled?: boolean;
@@ -23,6 +25,7 @@ export function AppButton({ disabled = false, icon, label, loading = false, onPr
   const isInactive = disabled || loading;
 
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const labelStyle = useAnimatedStyle(() => ({ opacity: withTiming(loading ? 0 : 1, { duration: 160 }), transform: [{ scale: withTiming(loading ? 0.9 : 1, { duration: 160 }) }] }));
 
   const handlePressIn = () => {
     if (!reduceMotion) {
@@ -56,14 +59,15 @@ export function AppButton({ disabled = false, icon, label, loading = false, onPr
           variant === 'secondary' && { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 },
         ]}
       >
+        <Animated.View style={[styles.row, labelStyle]}>
+          {icon}
+          <Text style={[type.body, styles.label, { color: isPrimary ? colors.onBrand : variant === 'ghost' ? colors.brand : colors.ink }]}>{label}</Text>
+        </Animated.View>
         {loading ? (
-          <ActivityIndicator color={isPrimary ? colors.onBrand : colors.brand} />
-        ) : (
-          <View style={styles.row}>
-            {icon}
-            <Text style={[type.body, styles.label, { color: isPrimary ? colors.onBrand : variant === 'ghost' ? colors.brand : colors.ink }]}>{label}</Text>
-          </View>
-        )}
+          <Animated.View entering={zoomIn()} exiting={zoomOut} style={styles.dots}>
+            <TypingDots color={isPrimary ? colors.onBrand : colors.brand} />
+          </Animated.View>
+        ) : null}
       </Pressable>
     </Animated.View>
   );
@@ -78,6 +82,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
   },
+  dots: { alignItems: 'center', bottom: 0, justifyContent: 'center', left: 0, position: 'absolute', right: 0, top: 0 },
   inactive: { opacity: 0.55 },
   small: { minHeight: 44, paddingVertical: 6 },
   label: { fontFamily: fonts.semibold },

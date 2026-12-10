@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { zoomIn, zoomOut } from '../styles/motion_presets';
@@ -9,6 +9,8 @@ import { CrisisCard } from '../components/crisis_card';
 import { MoodSun } from '../components/mood_sun';
 import { buildMoodInsight } from '../data/mood_history_content';
 import { quoteFor } from '../data/daily_quotes';
+import { pickFigure } from '../data/home_figures';
+import { useCompanion } from '../styles/companion_preference';
 import { todayContent as content } from '../data/today_content';
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
 import type { MoodEntry } from '../types/mood_history';
@@ -24,12 +26,15 @@ type TodayScreenProps = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpenSettings }: TodayScreenProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const latest = entries[0];
   const enter = zoomIn;
   const isToday = latest ? Date.now() - new Date(latest.timestamp).getTime() < DAY_MS : false;
   const showCrisis = Boolean(latest?.isCrisis && isToday);
   const [poke, setPoke] = useState(0);
+  // Mỗi lần mở app, và mỗi lần chạm, có thể đổi sang một nhân vật khác.
+  const companion = useCompanion();
+  const figure = useMemo(() => pickFigure(latest ? latest.who5_pct / 100 : 0.5, isDark, companion), [companion, isDark, latest, poke]);
   const [showNudge, setShowNudge] = useState(false);
   const nudge = showNudge && poke > 0 ? quoteFor(latest?.who5_pct, new Date(), poke - 1) : null;
   useEffect(() => {
@@ -50,7 +55,7 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
-      <MoodSun label={latest ? content.sun(latest.who5_pct) : content.empty} level={latest ? latest.who5_pct / 100 : 0.5} poke={poke} />
+      <MoodSun figure={figure} label={latest ? content.sun(latest.who5_pct) : content.empty} level={latest ? latest.who5_pct / 100 : 0.5} poke={poke} />
       <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Animated.View entering={enter(0)} style={styles.header}>
@@ -84,7 +89,7 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
               entering={zoomIn()}
               exiting={zoomOut}
               key={poke}
-              style={[type.callout, styles.nudge, { color: colors.inkSoft }]}
+              style={[type.callout, styles.nudge, { backgroundColor: colors.surface, color: colors.ink }]}
             >
               {nudge}
             </Animated.Text>
@@ -123,6 +128,6 @@ const styles = StyleSheet.create({
   greeting: { flex: 1 },
   header: { alignItems: 'center', flexDirection: 'row', gap: space.sm, justifyContent: 'space-between' },
   screen: { flex: 1 },
-  nudge: { textAlign: 'center' },
+  nudge: { alignSelf: 'center', borderRadius: radii.card, maxWidth: 280, marginBottom: space.lg, overflow: 'hidden', paddingHorizontal: space.md, paddingVertical: space.xs, textAlign: 'center' },
   sunSpace: { height: 180, justifyContent: 'flex-end' },
 });
