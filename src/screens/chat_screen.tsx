@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Alert,
   Image,
@@ -15,16 +15,17 @@ import {
   View,
 } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { CrisisCard } from '../components/crisis_card';
 import { TypingDots } from '../components/typing_dots';
 import { chatScreenContent as content } from '../data/chat_screen_content';
-import { figureSource } from '../data/home_figures';
+import { figureSource, pickFigure } from '../data/home_figures';
 import { useAuth } from '../hooks/use_auth';
 import { useChat } from '../hooks/use_chat';
 import type { ScoreResult } from '../hooks/use_scoring';
+import { useCompanion } from '../styles/companion_preference';
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
 import { zoomIn, zoomOut } from '../styles/motion_presets';
 import type { OnboardingProfile } from '../types/onboarding';
@@ -180,12 +181,7 @@ export function ChatScreen({ displayName, profile, scores }: ChatScreenProps) {
           ref={scrollRef}
           showsVerticalScrollIndicator={false}
         >
-          {isFresh ? (
-            <Animated.View entering={zoomIn()} style={styles.fresh}>
-              <Image source={figureSource('sun_happy')} style={styles.freshFigure} />
-              <Text style={[type.headline, { color: colors.ink }]}>{content.freshTitle}</Text>
-            </Animated.View>
-          ) : null}
+          {isFresh ? <FreshHero listening={draft.trim().length > 0} sending={chat.isSending} /> : null}
           {chat.messages.map((message) => {
             const isUser = message.role === 'user';
 
@@ -275,6 +271,60 @@ export function ChatScreen({ displayName, profile, scores }: ChatScreenProps) {
   );
 }
 
+// Đầu đoạn chat mới: chạm vào nhân vật thì nó nảy lên và đổi câu hỏi; khi người dùng gõ thì nó nghiêng đầu lắng nghe.
+function FreshHero({ listening, sending }: { listening: boolean; sending: boolean }) {
+  const { colors, isDark } = useTheme();
+  const companion = useCompanion();
+  const figure = pickFigure(0.8, isDark, companion === 'random' || companion === 'sun' ? 'sunface' : companion);
+  const [taps, setTaps] = useState(0);
+  const hop = useSharedValue(0);
+  const lines = openingLines(new Date().getHours());
+  const line = lines[taps % lines.length];
+  const size = 76 * (figure?.size ?? 1.5);
+  const tilt = useSharedValue(0);
+  const grow = useSharedValue(1);
+
+  useEffect(() => {
+    tilt.value = withSpring(listening ? -5 : 0, { damping: 14, stiffness: 120 });
+    grow.value = withSpring(listening || sending ? 1.06 : 1, { damping: 14, stiffness: 120 });
+  }, [grow, listening, sending, tilt]);
+
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: -hop.value * 18 }, { rotate: `${tilt.value}deg` }, { scale: grow.value }],
+  }));
+
+  const poke = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => undefined);
+    hop.value = withSequence(withTiming(1, { duration: 160 }), withTiming(0, { duration: 320 }));
+    setTaps((value) => value + 1);
+  };
+
+  return (
+    <Animated.View entering={zoomIn()} style={styles.fresh}>
+      <Pressable accessibilityHint="Chạm để Solen đổi câu hỏi" accessibilityLabel="Solen" accessibilityRole="button" onPress={poke}>
+        <Animated.Image source={figure ? figure.source : figureSource('sun_happy')} style={[{ height: size, width: size }, style]} />
+      </Pressable>
+      <Animated.Text entering={zoomIn()} key={taps} style={[type.headline, styles.freshLine, { color: colors.ink }]}>
+        {line}
+      </Animated.Text>
+    </Animated.View>
+  );
+}
+
+// Câu mở đầu theo giờ, rồi tới các câu nhẹ khác mỗi lần chạm vào nhân vật.
+function openingLines(hour: number) {
+  const first =
+    hour >= 5 && hour < 11
+      ? 'Chào buổi sáng. Đêm qua bạn ngủ thế nào?'
+      : hour >= 11 && hour < 18
+        ? 'Hôm nay của bạn sao rồi?'
+        : hour >= 18 && hour < 22
+          ? 'Tối rồi, hôm nay có chuyện gì đọng lại không?'
+          : 'Khuya rồi, bạn thức vì chuyện gì vậy?';
+
+  return [first, content.freshTitle, 'Kể mình nghe một chuyện nhỏ cũng được.', 'Bạn đang nghĩ gì vậy?', 'Mình nghe đây, từ từ thôi.'];
+}
+
 function IconButton({ children, label, onPress }: { children: ReactNode; label: string; onPress: () => void }) {
   const { colors } = useTheme();
 
@@ -316,7 +366,7 @@ const styles = StyleSheet.create({
   emptyList: { alignItems: 'center', gap: space.xs, paddingTop: space.xl },
   error: { alignItems: 'flex-start', paddingHorizontal: space.screen },
   fresh: { alignItems: 'center', gap: space.xs, paddingBottom: space.sm, paddingTop: space.md },
-  freshFigure: { height: 120, width: 120 },
+  freshLine: { textAlign: 'center' },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
