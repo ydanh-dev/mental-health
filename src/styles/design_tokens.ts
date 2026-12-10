@@ -18,7 +18,7 @@ export type ThemeColors = {
   surface: string;
 };
 
-const light: ThemeColors = {
+export const light: ThemeColors = {
   brand: '#3D6B5E',
   brandMid: '#7BB5A5',
   brandSoft: '#D4EBE5',
@@ -34,7 +34,7 @@ const light: ThemeColors = {
   surface: '#FFFFFF',
 };
 
-const dark: ThemeColors = {
+export const dark: ThemeColors = {
   brand: '#7BB5A5',
   brandMid: '#5A9A8A',
   brandSoft: '#24403A',

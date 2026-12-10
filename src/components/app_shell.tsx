@@ -16,6 +16,7 @@ import { TodayScreen } from '../screens/today_screen';
 import { useTheme } from '../styles/design_tokens';
 import { easeIn, easeOut } from '../styles/motion_presets';
 import type { OnboardingProfile } from '../types/onboarding';
+import { syncWidget } from '../widgets/sync_widget';
 import { scoresFromEntry } from '../utils/scores_from_entry';
 
 type AppShellProps = {
@@ -64,6 +65,10 @@ export function AppShell({ onboardingProfile, profile, saveProfile }: AppShellPr
     };
   });
   const displayName = profile.displayName ?? undefined;
+
+  useEffect(() => {
+    syncWidget(entries).catch(() => undefined);
+  }, [entries]);
 
   const handleComplete = useCallback(
     (scores: ScoreResult) => {

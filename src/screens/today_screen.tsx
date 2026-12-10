@@ -1,12 +1,14 @@
-import { useRef } from 'react';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { zoomIn } from '../styles/motion_presets';
+import { zoomIn, zoomOut } from '../styles/motion_presets';
 
 import { AppButton } from '../components/app_button';
 import { CrisisCard } from '../components/crisis_card';
 import { MoodSun } from '../components/mood_sun';
 import { buildMoodInsight } from '../data/mood_history_content';
+import { quoteFor } from '../data/daily_quotes';
 import { todayContent as content } from '../data/today_content';
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
 import type { MoodEntry } from '../types/mood_history';
@@ -27,6 +29,19 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
   const enter = zoomIn;
   const isToday = latest ? Date.now() - new Date(latest.timestamp).getTime() < DAY_MS : false;
   const showCrisis = Boolean(latest?.isCrisis && isToday);
+  const [poke, setPoke] = useState(0);
+  const [showNudge, setShowNudge] = useState(false);
+  const nudge = showNudge && poke > 0 ? quoteFor(latest?.who5_pct, new Date(), poke - 1) : null;
+  useEffect(() => {
+    if (poke === 0) {
+      return;
+    }
+
+    const timer = setTimeout(() => setShowNudge(false), 2600);
+
+    return () => clearTimeout(timer);
+  }, [poke]);
+
   const avatarRef = useRef<View>(null);
   const openSettings = () => {
     avatarRef.current?.measureInWindow((x, y, width, height) => onOpenSettings({ x: x + width / 2, y: y + height / 2 }));
@@ -35,7 +50,7 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
-      <MoodSun label={latest ? content.sun(latest.who5_pct) : content.empty} level={latest ? latest.who5_pct / 100 : 0.5} />
+      <MoodSun label={latest ? content.sun(latest.who5_pct) : content.empty} level={latest ? latest.who5_pct / 100 : 0.5} poke={poke} />
       <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Animated.View entering={enter(0)} style={styles.header}>
@@ -53,7 +68,28 @@ export function TodayScreen({ displayName, entries, onBreathe, onCheckIn, onOpen
           </Pressable>
         </Animated.View>
 
-        <View style={styles.sunSpace} />
+        <Pressable
+          accessibilityHint="Chạm để mặt trời nhích lên"
+          accessibilityLabel="Mặt trời của bạn"
+          accessibilityRole="button"
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => undefined);
+            setPoke((value) => value + 1);
+            setShowNudge(true);
+          }}
+          style={styles.sunSpace}
+        >
+          {nudge ? (
+            <Animated.Text
+              entering={zoomIn()}
+              exiting={zoomOut}
+              key={poke}
+              style={[type.callout, styles.nudge, { color: colors.inkSoft }]}
+            >
+              {nudge}
+            </Animated.Text>
+          ) : null}
+        </Pressable>
 
         <Animated.View entering={enter(180)} style={styles.copy}>
           <Text style={[type.headline, { color: colors.ink }]}>{latest ? content.sun(latest.who5_pct) : content.empty}</Text>
@@ -87,5 +123,6 @@ const styles = StyleSheet.create({
   greeting: { flex: 1 },
   header: { alignItems: 'center', flexDirection: 'row', gap: space.sm, justifyContent: 'space-between' },
   screen: { flex: 1 },
-  sunSpace: { height: 180 },
+  nudge: { textAlign: 'center' },
+  sunSpace: { height: 180, justifyContent: 'flex-end' },
 });
