@@ -1,5 +1,5 @@
 import { HStack, Image, Text, VStack } from '@expo/ui/swift-ui';
-import { containerBackground, font, foregroundStyle, frame, lineLimit, multilineTextAlignment, padding } from '@expo/ui/swift-ui/modifiers';
+import { aspectRatio, containerBackground, font, foregroundStyle, frame, lineLimit, multilineTextAlignment, padding, resizable } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 export type SolenWidgetProps = {
@@ -23,13 +23,13 @@ const SolenWidget = (props: SolenWidgetProps, environment: WidgetEnvironment) =>
   }
 
   if (family === 'accessoryCircular') {
-    return <Image uiImage={props.lockImage} modifiers={[frame({ height: 44, width: 44 })]} />;
+    return <Image uiImage={props.lockImage} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ height: 44, width: 44 })]} />;
   }
 
   if (family === 'accessoryRectangular') {
     return (
       <HStack spacing={8}>
-        <Image uiImage={props.lockImage} modifiers={[frame({ height: 38, width: 38 })]} />
+        <Image uiImage={props.lockImage} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ height: 38, width: 38 })]} />
         <Text modifiers={[font({ size: 13, weight: 'medium' }), lineLimit(3)]}>{props.lockQuote}</Text>
       </HStack>
     );
@@ -38,7 +38,7 @@ const SolenWidget = (props: SolenWidgetProps, environment: WidgetEnvironment) =>
   if (family === 'systemMedium') {
     return (
       <HStack spacing={14} modifiers={[padding({ all: 4 }), containerBackground(background, 'widget')]}>
-        <Image uiImage={props.image} modifiers={[frame({ height: 112, width: 112 })]} />
+        <Image uiImage={props.image} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ height: 112, width: 112 })]} />
         <Text modifiers={[font({ size: 17, weight: 'medium' }), foregroundStyle(ink), lineLimit(5), multilineTextAlignment('leading')]}>
           {props.quote}
         </Text>
@@ -48,7 +48,7 @@ const SolenWidget = (props: SolenWidgetProps, environment: WidgetEnvironment) =>
 
   return (
     <VStack spacing={6} modifiers={[containerBackground(background, 'widget')]}>
-      <Image uiImage={props.image} modifiers={[frame({ height: 84, width: 84 })]} />
+      <Image uiImage={props.image} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ height: 84, width: 84 })]} />
       <Text modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(ink), lineLimit(3), multilineTextAlignment('center')]}>
         {props.quote}
       </Text>
