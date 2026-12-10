@@ -2,18 +2,18 @@ import { AccessoryWidgetBackground, Button, HStack, Image, Label, Spacer, Text, 
 import {
   accessibilityLabel,
   aspectRatio,
-  background,
   buttonStyle,
   containerBackground,
+  containerRelativeFrame,
   font,
   foregroundStyle,
   frame,
   lineLimit,
   lineSpacing,
   multilineTextAlignment,
+  offset,
   padding,
   resizable,
-  shapes,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
@@ -28,20 +28,19 @@ export type SolenWidgetProps = {
   // Các biểu cảm và câu xoay vòng khi chạm vào nhân vật.
   pool: PoolItem[];
   quote: string;
-  // Ảnh cho ba nút phản ứng nhanh trên widget cỡ vừa.
-  reactImages: { heavy: string; ok: string; tired: string };
+  // Khung cảnh nền theo giờ (bình minh, ban ngày, hoàng hôn, đêm), mỗi cỡ widget một ảnh.
+  sceneImages: { medium: string; small: string };
+  sceneName: 'dawn' | 'day' | 'dusk' | 'night';
 };
 
 // Mọi thứ phải khai báo trong thân hàm: widget chạy trong runtime riêng, không thấy biến ngoài hàm.
 const SolenWidget = (props: SolenWidgetProps, environment: WidgetEnvironment) => {
   'widget';
 
-  // Bảng màu theo DESIGN.md: canvas kem + ink xanh đen (sáng), xanh sage dịu + kem (tối). Một màu nhấn: sage.
-  const isDark = environment.colorScheme === 'dark';
-  const canvas = isDark ? '#223A34' : '#F6F4EE';
-  const ink = isDark ? '#F1EEE4' : '#1F2A27';
-  const accent = isDark ? '#BFE3D8' : '#3D6B5E';
-  const chip = isDark ? '#31504A' : '#D4EBE5';
+  // Màu chữ và màu nền dự phòng theo khung cảnh, lấy từ bảng màu của app.
+  const night = props.sceneName === 'night';
+  const ink = night ? '#F1E9CF' : props.sceneName === 'dusk' ? '#3B2A1F' : '#1F2A27';
+  const sky = { dawn: '#F8CFB2', day: '#F6F4EE', dusk: '#EDAE86', night: '#38594F' }[props.sceneName];
   const family = environment.widgetFamily;
   const open = widgetURL('mentalhealth://');
   // Chữ bo tròn của iOS, chỉ dùng độ đậm 500 và 600 như luật của app.
@@ -80,40 +79,48 @@ const SolenWidget = (props: SolenWidgetProps, environment: WidgetEnvironment) =>
 
     return { ...props, idx: next, image: props.pool[next].image, quote: props.pool[next].quote };
   };
-  const react = (image: string, quote: string) => () => ({ ...props, image, quote });
-  const art = (size: number) => (
-    <Button target="poke" onPress={poke} modifiers={[buttonStyle('plain'), accessibilityLabel('Chạm để đổi biểu cảm')]}>
+  // Nhân vật ngồi trên đồi và tràn nhẹ ra mép dưới, để cảm giác đang ở trong khung cảnh.
+  const character = (size: number, x: number, y: number) => (
+    <Button target="poke" onPress={poke} modifiers={[buttonStyle('plain'), accessibilityLabel('Chạm để đổi biểu cảm'), offset({ x, y })]}>
       <Image uiImage={props.image} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ height: size, width: size })]} />
     </Button>
   );
-  const mood = (icon: 'sun.max.fill', label: string, target: string, image: string, quote: string) => (
-    <Button target={target} onPress={react(image, quote)} modifiers={[buttonStyle('plain'), accessibilityLabel(label)]}>
-      <Image systemName={icon} size={15} color={accent} modifiers={[frame({ height: 36, width: 36 }), background(chip, shapes.circle())]} />
-    </Button>
+  const scene = (uri: string) => (
+    <Image uiImage={uri} modifiers={[resizable(), aspectRatio({ contentMode: 'fill' }), containerRelativeFrame({ axes: 'both' })]} />
   );
 
   if (family === 'systemMedium') {
     return (
-      <HStack spacing={8} modifiers={[padding({ all: 12 }), containerBackground(canvas, 'widget'), open]}>
-        {art(124)}
-        <VStack alignment="leading" spacing={12}>
-          <Text modifiers={[type(17, 'medium'), foregroundStyle(ink), lineLimit(4), lineSpacing(2), multilineTextAlignment('leading')]}>{props.quote}</Text>
-          <HStack spacing={8}>
-            {mood('sun.max.fill', 'Mình thấy ổn', 'ok', props.reactImages.ok, 'Vậy là tốt rồi, giữ nhịp này nhé.')}
-            {mood('moon.zzz.fill' as 'sun.max.fill', 'Mình hơi mệt', 'tired', props.reactImages.tired, 'Nghỉ một chút đi, mình ở đây.')}
-            {mood('cloud.rain.fill' as 'sun.max.fill', 'Lòng mình đang nặng', 'heavy', props.reactImages.heavy, 'Mình ngồi cạnh bạn nhé.')}
-          </HStack>
-        </VStack>
-        <Spacer />
-      </HStack>
+      <ZStack modifiers={[containerBackground(sky, 'widget'), open]}>
+        {scene(props.sceneImages.medium)}
+        <HStack spacing={0} modifiers={[padding({ bottom: 14, leading: 18, top: 16 })]}>
+          <Text modifiers={[type(21, 'semibold'), foregroundStyle(ink), lineLimit(4), lineSpacing(2), multilineTextAlignment('leading'), frame({ alignment: 'leading', maxWidth: 176 })]}>
+            {props.quote}
+          </Text>
+          <Spacer />
+          <VStack>
+            <Spacer />
+            {character(140, 12, 14)}
+          </VStack>
+        </HStack>
+      </ZStack>
     );
   }
 
   return (
-    <VStack spacing={4} modifiers={[padding({ all: 12 }), containerBackground(canvas, 'widget'), open]}>
-      {art(76)}
-      <Text modifiers={[type(13, 'medium'), foregroundStyle(ink), lineLimit(3), lineSpacing(1), multilineTextAlignment('center')]}>{props.quote}</Text>
-    </VStack>
+    <ZStack modifiers={[containerBackground(sky, 'widget'), open]}>
+      {scene(props.sceneImages.small)}
+      <VStack alignment="leading" spacing={0} modifiers={[padding({ leading: 14, top: 14 })]}>
+        <Text modifiers={[type(14, 'semibold'), foregroundStyle(ink), lineLimit(4), lineSpacing(1), multilineTextAlignment('leading'), frame({ alignment: 'leading', maxWidth: 126 })]}>
+          {props.quote}
+        </Text>
+        <Spacer />
+        <HStack modifiers={[frame({ height: 56 })]}>
+          <Spacer />
+          {character(80, 6, -6)}
+        </HStack>
+      </VStack>
+    </ZStack>
   );
 };
 

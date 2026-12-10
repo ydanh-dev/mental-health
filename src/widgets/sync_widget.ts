@@ -5,22 +5,22 @@ import { Platform } from 'react-native';
 
 import type { MoodEntry } from '../types/mood_history';
 import SolenWidget from './solen_widget';
-import { widgetArtSources } from './widget_art';
+import { widgetArtSources, type SceneKey } from './widget_art';
 import { buildEntry, buildPool, timelineDates, type WidgetArt } from './widget_content';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Chép ảnh vào thư mục dùng chung với widget (widget không đọc được sandbox của app).
-async function shareImages(): Promise<Record<WidgetArt, string> | null> {
+async function shareImages(): Promise<Record<SceneKey | WidgetArt, string> | null> {
   if (!widgetsDirectory) {
     return null;
   }
 
   const directory = new Directory(widgetsDirectory);
   directory.create({ idempotent: true, intermediates: true });
-  const paths = {} as Record<WidgetArt, string>;
+  const paths = {} as Record<SceneKey | WidgetArt, string>;
 
-  for (const [name, source] of Object.entries(widgetArtSources) as Array<[WidgetArt, number]>) {
+  for (const [name, source] of Object.entries(widgetArtSources) as Array<[SceneKey | WidgetArt, number]>) {
     const target = new File(directory, `${name}.png`);
 
     if (!target.exists) {
@@ -69,7 +69,8 @@ export async function syncWidget(entries: MoodEntry[]) {
             lockQuote: entry.lockQuote,
             lockSymbol: entry.lockSymbol,
             quote: entry.quote,
-            reactImages: { heavy: paths.sun_tender, ok: paths.sun_happy, tired: paths.sun_tired },
+            sceneName: entry.scene,
+            sceneImages: { medium: paths[`scene_${entry.scene}_medium`], small: paths[`scene_${entry.scene}_small`] },
           },
         };
       }),
