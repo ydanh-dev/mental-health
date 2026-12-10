@@ -61,7 +61,13 @@ export async function syncWidget(entries: MoodEntry[]) {
 
         return {
           date,
-          props: { image: paths[entry.art], lockImage: paths[entry.lockArt], lockQuote: entry.lockQuote, quote: entry.quote },
+          props: {
+            image: paths[entry.art],
+            lockQuote: entry.lockQuote,
+            lockSymbol: entry.lockSymbol,
+            quote: entry.quote,
+            reactImages: { heavy: paths.sun_tender, ok: paths.sun_happy, tired: paths.sun_tired },
+          },
         };
       }),
     );

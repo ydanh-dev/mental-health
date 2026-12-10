@@ -59,13 +59,14 @@ export function pickNeutralArt(date: Date): WidgetArt {
   return hour >= 18 || hour < 5 ? 'moon_sleepy' : 'sun_calm';
 }
 
-export type WidgetEntry = { art: WidgetArt; lockArt: WidgetArt; lockQuote: string; quote: string };
+export type WidgetEntry = { art: WidgetArt; lockArt: WidgetArt; lockQuote: string; lockSymbol: string; quote: string };
 
 export function buildEntry(input: PickInput, step = 0): WidgetEntry {
   return {
     art: pickArt(input),
     lockArt: pickNeutralArt(input.date),
     lockQuote: quoteFor(60, input.date, step),
+    lockSymbol: pickNeutralArt(input.date).startsWith('moon') ? 'moon.stars.fill' : 'sun.max.fill',
     quote: quoteFor(input.who5Pct, input.date, step),
   };
 }
