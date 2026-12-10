@@ -1,43 +1,85 @@
-name: CI/CD Merge Notification
+name: Build and deploy main
 
 on:
   push:
-    branches:
-      - main # Chạy khi code được merge/push vào nhánh main (hoặc master)
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  notify:
-    name: Notify Telegram
+  ota:
     runs-on: ubuntu-latest
-
+    env:
+      WORKFLOW: Build and deploy main
     steps:
+      - uses: actions/checkout@v4
+
       - name: Prepare info
         env:
           MSG: ${{ github.event.head_commit.message }}
         run: |
-          echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
-          echo "TIME=$(TZ=Asia/Ho_Chi_Minh date '+%H:%M %d/%m/%Y')" >> "$GITHUB_ENV"
-          PR=$(echo "$MSG" | grep -oE '#[0-9]+' | head -1 | tr -d '#')
-          echo "PR_NUM=$PR" >> "$GITHUB_ENV"
+          {
+            echo "INFO<<EOF"
+            echo "Dự án: Solen"
+            echo "Nhân viên: ${{ github.actor }}"
+            echo "Nhánh: ${{ github.ref_name }}"
+            echo "Commit: ${MSG%%$'\n'*}"
+            echo "EOF"
+          } >> "$GITHUB_ENV"
 
-      - name: Send Telegram Message
+      - name: Notify - in_progress
         uses: appleboy/telegram-action@master
         with:
           to: ${{ secrets.TELEGRAM_TO }}
           token: ${{ secrets.TELEGRAM_TOKEN }}
-          format: markdown
           message: |
-            *✅ Deployment Notification*
-            ━━━━━━━━━━━━━━━━━━
-            *Repository:* `${{ github.repository }}`
-            *Branch:* `${{ github.ref_name }}`
-            *Author:* `${{ github.actor }}`
-            *Pull Request:* [#${{ env.PR_NUM }}](${{ github.server_url }}/${{ github.repository }}/pull/${{ env.PR_NUM }})
-            *Commit:* [${{ env.SHORT_SHA }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
-            *Time:* `${{ env.TIME }}` (GMT+7)
+            ${{ env.INFO }}
+            Tiến trình ${{ env.WORKFLOW }} - in_progress
 
-            *Changes*
-            ```
-            ${{ github.event.head_commit.message }}
-            ```
-            [Compare changes](${{ github.event.compare }}) · [View workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile --network-timeout 100000
+
+      - run: yarn validate
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Publish OTA
+        run: |
+          yarn expo export --output-dir dist --platform ios --platform android --clear
+          eas update --skip-bundler --input-dir dist --branch preview --message "$COMMIT_MESSAGE" --non-interactive
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          EXPO_PUBLIC_AI_CHAT_ENDPOINT: ${{ secrets.EXPO_PUBLIC_AI_CHAT_ENDPOINT }}
+          EXPO_PUBLIC_AI_REFLECTION_ENDPOINT: ${{ secrets.EXPO_PUBLIC_AI_REFLECTION_ENDPOINT }}
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+          EXPO_PUBLIC_GROQ_MODEL: ${{ secrets.EXPO_PUBLIC_GROQ_MODEL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+
+      - name: Notify - success
+        if: success()
+        uses: appleboy/telegram-action@master
+        with:
+          to: ${{ secrets.TELEGRAM_TO }}
+          token: ${{ secrets.TELEGRAM_TOKEN }}
+          message: |
+            ${{ env.INFO }}
+            Tiến trình ${{ env.WORKFLOW }} - success
+
+      - name: Notify - failure
+        if: failure()
+        uses: appleboy/telegram-action@master
+        with:
+          to: ${{ secrets.TELEGRAM_TO }}
+          token: ${{ secrets.TELEGRAM_TOKEN }}
+          message: |
+            ${{ env.INFO }}
+            Tiến trình ${{ env.WORKFLOW }} - failure
