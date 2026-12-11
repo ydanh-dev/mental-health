@@ -31,7 +31,17 @@ export const todayContent = {
 
 export const reviewContent = {
   empty: 'Chưa có lần nhìn lại nào. Sau lần kể đầu tiên, các ngày của bạn sẽ hiện ở đây.',
-  legend: 'Đậm hơn là ngày nặng hơn, màu ấm là ngày nhẹ hơn.',
+  legend: 'Xanh dịu là ngày còn nặng, màu ấm là ngày nhẹ hơn.',
+  monthCount: (count: number) => (count > 0 ? `Mình gặp bạn ${count} ngày` : 'Tháng này mình chưa gặp nhau'),
+  monthEmpty: 'Tháng này chưa có ngày nào được ghi lại.',
+  moodLabel: (who5Pct: number) =>
+    who5Pct >= 72
+      ? 'Trong bạn có chút ánh sáng'
+      : who5Pct >= 50
+        ? 'Có chỗ nhẹ, có chỗ còn nặng'
+        : 'Ngày đó hơi nặng một chút',
+  nextMonth: 'Tháng sau',
+  prevMonth: 'Tháng trước',
   recent: 'Gần đây',
   title: 'Nhìn lại',
 } as const;
@@ -47,10 +57,17 @@ export const timePeriodLabels = {
 } as const;
 
 export const breathingContent = {
+  cycleUnit: 'nhịp',
   done: 'Xong rồi',
-  hint: 'Cứ nhìn vòng tròn và thở theo. Không cần làm đúng.',
-  inhale: 'Hít vào',
   exhale: 'Thở ra',
+  hint: 'Chạm vào vòng sáng để tạm dừng.\nKhông cần làm đúng.',
+  hintPaused: 'Đã tạm dừng.\nChạm vào vòng sáng để thở tiếp.',
+  inhale: 'Hít vào',
+  paused: 'Tạm dừng',
+  presets: [
+    { exhaleMs: 6000, inhaleMs: 4000, key: 'calm', label: '4 – 6 · Dịu nhẹ' },
+    { exhaleMs: 4000, inhaleMs: 4000, key: 'steady', label: '4 – 4 · Cân bằng' },
+  ],
   title: 'Thở cùng mình',
 } as const;
 

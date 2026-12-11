@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, Extrapolation, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { TabBar, type TabKey } from './tab_bar';
 import { useAuth } from '../hooks/use_auth';
@@ -27,7 +27,8 @@ type AppShellProps = {
 
 type Overlay = 'breathing' | 'checkin' | null;
 
-const AVATAR_SCALE = 0.12;
+const MIN_SCALE = 0.12;
+const zoomEase = Easing.bezier(0.4, 0, 0.2, 1);
 
 // Khung chính: 3 tab (Hôm nay, Trò chuyện, Nhìn lại). Check-in, bài thở và cài đặt mở toàn màn hình.
 export function AppShell({ onboardingProfile, profile, saveProfile }: AppShellProps) {
@@ -37,31 +38,89 @@ export function AppShell({ onboardingProfile, profile, saveProfile }: AppShellPr
   const [tab, setTab] = useState<TabKey>('today');
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [settingsOrigin, setSettingsOrigin] = useState<{ x: number; y: number } | null>(null);
+  const [isClosingSettings, setIsClosingSettings] = useState(false);
+  const isClosingRef = useRef(false);
   const { height, width } = useWindowDimensions();
+  const boxSize = Math.max(width, height);
+  const reduceMotion = useReducedMotion();
   const progress = useSharedValue(0);
 
-  // Cài đặt phóng ra từ nút avatar và thu nhỏ về đúng chỗ đó khi đóng.
+  // Phóng to từ avatar khi mở và thu gọn thành hình tròn quay về đúng tâm avatar khi đóng; dùng đường cong dịu và nhịp chậm để không bị giật.
   const openSettings = (origin: { x: number; y: number }) => {
+    isClosingRef.current = false;
+    setIsClosingSettings(false);
+    progress.value = 0;
     setSettingsOrigin(origin);
-    progress.value = withTiming(1, { duration: 380, easing: easeOut });
   };
-  const unmountSettings = () => setSettingsOrigin(null);
+
+  useEffect(() => {
+    if (!settingsOrigin || isClosingRef.current) {
+      return;
+    }
+
+    let innerFrame = 0;
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => {
+        progress.value = withTiming(1, { duration: reduceMotion ? 200 : 460, easing: zoomEase });
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(outerFrame);
+      if (innerFrame) {
+        cancelAnimationFrame(innerFrame);
+      }
+    };
+  }, [progress, reduceMotion, settingsOrigin]);
+
+  const unmountSettings = () => {
+    if (!isClosingRef.current) {
+      return;
+    }
+
+    isClosingRef.current = false;
+    setIsClosingSettings(false);
+    setSettingsOrigin(null);
+  };
   const closeSettings = () => {
-    progress.value = withTiming(0, { duration: 280, easing: easeIn }, (finished) => {
+    if (isClosingRef.current) {
+      return;
+    }
+
+    isClosingRef.current = true;
+    setIsClosingSettings(true);
+    progress.value = withTiming(0, { duration: reduceMotion ? 160 : 420, easing: zoomEase }, (finished) => {
       if (finished) {
         runOnJS(unmountSettings)();
       }
     });
   };
   const settingsStyle = useAnimatedStyle(() => {
-    const scale = AVATAR_SCALE + (1 - AVATAR_SCALE) * progress.value;
-    const o = settingsOrigin ?? { x: width / 2, y: height / 2 };
+    if (reduceMotion) {
+      return { opacity: progress.value };
+    }
 
-    // Giữ điểm avatar đứng yên trong lúc phóng to: dịch = (gốc - tâm) * (1 - scale).
+    const scale = MIN_SCALE + (1 - MIN_SCALE) * progress.value;
+    const o = settingsOrigin ?? { x: width / 2, y: height / 2 };
+    const rest = 1 - progress.value;
+
     return {
-      borderRadius: 200 * (1 - Math.min(progress.value, 1)),
-      opacity: Math.min(1, progress.value * 3),
-      transform: [{ translateX: (o.x - width / 2) * (1 - scale) }, { translateY: (o.y - height / 2) * (1 - scale) }, { scale }],
+      borderRadius: (boxSize / 2) * rest,
+      opacity: interpolate(progress.value, [0, 0.22, 1], [0, 1, 1], Extrapolation.CLAMP),
+      transform: [
+        { translateX: (o.x - width / 2) * rest },
+        { translateY: (o.y - height / 2) * rest },
+        { scale },
+      ],
+    };
+  });
+  const settingsContentStyle = useAnimatedStyle(() => {
+    if (reduceMotion) {
+      return {};
+    }
+
+    return {
+      opacity: interpolate(progress.value, [0, 0.2, 0.6, 1], [0, 0, 1, 1], Extrapolation.CLAMP),
     };
   });
   const displayName = profile.displayName ?? undefined;
@@ -106,16 +165,31 @@ export function AppShell({ onboardingProfile, profile, saveProfile }: AppShellPr
       </View>
       <TabBar active={tab} onChange={setTab} />
       {settingsOrigin ? (
-        <Animated.View style={[styles.settings, { backgroundColor: colors.canvas }, settingsStyle]}>
-          <SettingsScreen
-            displayName={displayName}
-            email={user?.email ?? undefined}
-            onClearHistory={clearAll}
-            onClose={closeSettings}
-            onDeleteAccount={deleteAccount}
-            onSaveName={(name) => saveProfile({ ...profile, displayName: name })}
-            onSignOut={signOut}
-          />
+        <Animated.View
+          pointerEvents={isClosingSettings ? 'none' : 'auto'}
+          style={[
+            styles.settings,
+            {
+              backgroundColor: colors.canvas,
+              height: boxSize,
+              left: (width - boxSize) / 2,
+              top: (height - boxSize) / 2,
+              width: boxSize,
+            },
+            settingsStyle,
+          ]}
+        >
+          <Animated.View style={[{ height, width }, settingsContentStyle]}>
+            <SettingsScreen
+              displayName={displayName}
+              email={user?.email ?? undefined}
+              onClearHistory={clearAll}
+              onClose={closeSettings}
+              onDeleteAccount={deleteAccount}
+              onSaveName={(name) => saveProfile({ ...profile, displayName: name })}
+              onSignOut={signOut}
+            />
+          </Animated.View>
         </Animated.View>
       ) : null}
     </View>
@@ -155,5 +229,5 @@ const styles = StyleSheet.create({
   pages: { flex: 1 },
   page: { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 },
   root: { flex: 1 },
-  settings: { bottom: 0, left: 0, overflow: 'hidden', position: 'absolute', right: 0, top: 0 },
+  settings: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'absolute' },
 });
