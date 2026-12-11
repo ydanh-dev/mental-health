@@ -11,18 +11,27 @@ type AppButtonProps = {
   disabled?: boolean;
   icon?: ReactNode;
   label: string;
+  labelFontScale?: number;
   loading?: boolean;
   onPress: () => void;
   size?: 'regular' | 'small';
   variant?: 'ghost' | 'primary' | 'secondary';
 };
 
-export function AppButton({ disabled = false, icon, label, loading = false, onPress, size = 'regular', variant = 'primary' }: AppButtonProps) {
+export function AppButton({ disabled = false, icon, label, labelFontScale, loading = false, onPress, size = 'regular', variant = 'primary' }: AppButtonProps) {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
   const isPrimary = variant === 'primary';
   const isInactive = disabled || loading;
+  const scaledLabel = labelFontScale === undefined
+    ? undefined
+    : {
+        flexShrink: 1,
+        fontSize: type.body.fontSize * labelFontScale,
+        lineHeight: type.body.lineHeight * labelFontScale,
+        textAlign: 'center' as const,
+      };
 
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const labelStyle = useAnimatedStyle(() => ({ opacity: withTiming(loading ? 0 : 1, { duration: 160 }), transform: [{ scale: withTiming(loading ? 0.9 : 1, { duration: 160 }) }] }));
@@ -61,7 +70,9 @@ export function AppButton({ disabled = false, icon, label, loading = false, onPr
       >
         <Animated.View style={[styles.row, labelStyle]}>
           {icon}
-          <Text style={[type.body, styles.label, { color: isPrimary ? colors.onBrand : variant === 'ghost' ? colors.brand : colors.ink }]}>{label}</Text>
+          <Text allowFontScaling={labelFontScale === undefined} style={[type.body, styles.label, scaledLabel, { color: isPrimary ? colors.onBrand : variant === 'ghost' ? colors.brand : colors.ink }]}>
+            {label}
+          </Text>
         </Animated.View>
         {loading ? (
           <Animated.View entering={zoomIn()} exiting={zoomOut} style={styles.dots}>

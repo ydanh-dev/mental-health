@@ -8,7 +8,7 @@ type StepProgressProps = {
   total: number;
 };
 
-// Tiến độ mềm: chấm hiện tại giãn thành viên thuốc, không dùng số "1 / 2" như tài liệu.
+// Tiến độ mềm: chấm hiện tại giãn thành viên thuốc, dùng tông pastel nhẹ nhàng.
 export function StepProgress({ current, total }: StepProgressProps) {
   return (
     <View
@@ -30,15 +30,14 @@ function Dot({ isActive, isDone }: { isActive: boolean; isDone: boolean }) {
   const reduceMotion = useReducedMotion();
 
   const style = useAnimatedStyle(() => ({
-    backgroundColor: isActive || isDone ? colors.brand : colors.line,
-    opacity: isDone ? 0.55 : 1,
-    width: reduceMotion ? (isActive ? 28 : 8) : withTiming(isActive ? 28 : 8, { duration: motion.enter / 2 }),
+    backgroundColor: isActive ? colors.brand : isDone ? colors.brandMid : colors.line,
+    width: reduceMotion ? (isActive ? 24 : 6) : withTiming(isActive ? 24 : 6, { duration: motion.enter / 2 }),
   }));
 
   return <Animated.View style={[styles.dot, style]} />;
 }
 
 const styles = StyleSheet.create({
-  dot: { borderRadius: 4, height: 8 },
+  dot: { borderRadius: 3, height: 6 },
   row: { alignItems: 'center', flexDirection: 'row', gap: space.xs / 2 + 2 },
 });

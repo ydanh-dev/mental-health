@@ -26,6 +26,8 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Tin nhắn đã lưu nhưng AI chưa trả lời được: giữ lại để "Thử lại" mà không gửi lặp tin.
@@ -47,15 +49,18 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
         }
 
         setConversations(loaded);
-        setActiveId(loaded[0]?.id ?? null);
+        setHistoryError(null);
+        if (loadAttempt === 0) {
+          setActiveId(loaded[0]?.id ?? null);
+        }
       })
-      .catch((loadError) => active && setError(loadError instanceof Error ? loadError.message : 'Không đọc được đoạn chat.'))
+      .catch((loadError) => active && setHistoryError(loadError instanceof Error ? loadError.message : 'Không đọc được đoạn chat.'))
       .finally(() => active && setIsLoading(false));
 
     return () => {
       active = false;
     };
-  }, [userId]);
+  }, [loadAttempt, userId]);
 
   const active = conversations.find((item) => item.id === activeId) ?? null;
   const initialMessages = useMemo(() => buildInitialAIChatMessages(scores, profile), [profile, scores]);
@@ -101,7 +106,7 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
     async (text: string) => {
       const content = text.trim();
 
-      if (!content || isSending || !userId) {
+      if (!content || isLoading || isSending || !userId) {
         return false;
       }
 
@@ -134,7 +139,7 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
         setIsSending(false);
       }
     },
-    [active, activeId, isSending, patch, reply, userId],
+    [active, activeId, isLoading, isSending, patch, reply, userId],
   );
 
   const retry = useCallback(async () => {
@@ -154,8 +159,9 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
     activeId,
     canRetry,
     conversations,
-    error,
+    error: error ?? historyError,
     hasCrisis,
+    historyError,
     isLoading,
     isSending,
     messages,
@@ -164,11 +170,22 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
         await deleteConversation(id);
         setConversations((list) => list.filter((item) => item.id !== id));
         setActiveId((current) => (current === id ? null : current));
-      } catch (removeError) {
-        setError(removeError instanceof Error ? removeError.message : 'Không xoá được đoạn chat.');
+        if (pending.current?.conversationId === id) {
+          pending.current = null;
+          setCanRetry(false);
+          setError(null);
+        }
+        return true;
+      } catch {
+        return false;
       }
     },
     retry,
+    retryHistory: () => {
+      setHistoryError(null);
+      setIsLoading(true);
+      setLoadAttempt((attempt) => attempt + 1);
+    },
     send,
     select: setActiveId,
     startNew: () => setActiveId(null),

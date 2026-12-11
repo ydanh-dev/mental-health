@@ -14,13 +14,21 @@ type MessageRow = { content: string; conversation_id: string; id: string; role: 
 const UNTITLED = 'Đoạn chat mới';
 
 export function makeTitle(firstUserMessage: string) {
-  const text = firstUserMessage.trim();
+  const text = firstUserMessage.replace(/\s+/g, ' ').trim();
 
   if (!text) {
     return UNTITLED;
   }
 
-  return text.length > 28 ? `${text.slice(0, 28).trim()}…` : text;
+  if (text.length <= 42) {
+    return text;
+  }
+
+  const sliced = text.slice(0, 42);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const clean = lastSpace >= 16 ? sliced.slice(0, lastSpace) : sliced;
+
+  return `${clean.trim()}…`;
 }
 
 async function requireUserId(expected: string) {

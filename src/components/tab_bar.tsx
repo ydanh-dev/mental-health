@@ -1,13 +1,15 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { easeOut } from '../styles/motion_presets';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { fonts, radii, space, type, useTheme } from '../styles/design_tokens';
+import { easeOut } from '../styles/motion_presets';
 
 const PADDING = 6;
+const ACTIVE_RATIO = 0.5;
+const INACTIVE_RATIO = (1 - ACTIVE_RATIO) / 2;
 
 export type TabKey = 'chat' | 'review' | 'today';
 
@@ -24,45 +26,61 @@ type TabBarProps = {
 
 export function TabBar({ active, onChange }: TabBarProps) {
   const { colors } = useTheme();
-  const [slot, setSlot] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const [innerWidth, setInnerWidth] = useState(0);
   const index = tabs.findIndex((tab) => tab.key === active);
-  const x = useSharedValue(index);
+  const activeIndex = useSharedValue(index);
 
   useEffect(() => {
-    x.value = withTiming(index, { duration: 280, easing: easeOut });
-  }, [index, x]);
+    activeIndex.value = reduceMotion ? index : withTiming(index, { duration: 260, easing: easeOut });
+  }, [activeIndex, index, reduceMotion]);
 
-  // Viên pill trượt giữa các ô bằng nhau, nên không có phần nào đổi kích thước hay nhảy bố cục.
-  const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * slot }] }));
+  const activeWidth = innerWidth * ACTIVE_RATIO;
+  const inactiveWidth = innerWidth * INACTIVE_RATIO;
+
+  // Viên pill trượt sang vị trí ô đang mở rộng; tổng độ rộng luôn không đổi (50% active + 25% + 25% inactive).
+  const pillStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: activeIndex.value * inactiveWidth }],
+  }));
+
+  const slotTransition = reduceMotion ? undefined : LinearTransition.duration(260).easing(easeOut);
 
   return (
     <View style={styles.wrap}>
       <View
-        onLayout={(event) => setSlot((event.nativeEvent.layout.width - PADDING * 2) / tabs.length)}
+        onLayout={(event) => setInnerWidth(Math.max(0, event.nativeEvent.layout.width - PADDING * 2))}
         style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.line }]}
       >
-        {slot > 0 ? <Animated.View style={[styles.pill, { backgroundColor: colors.brandSoft, width: slot }, pillStyle]} /> : null}
+        {innerWidth > 0 ? <Animated.View style={[styles.pill, { backgroundColor: colors.brandSoft, width: activeWidth }, pillStyle]} /> : null}
         {tabs.map((tab) => {
           const isActive = tab.key === active;
           const tint = isActive ? colors.brand : colors.inkSoft;
 
           return (
-            <Pressable
-              accessibilityLabel={tab.label}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: isActive }}
-              key={tab.key}
-              onPress={() => {
-                Haptics.selectionAsync().catch(() => undefined);
-                onChange(tab.key);
-              }}
-              style={styles.tab}
-            >
-              <TabIcon color={tint} name={tab.key} />
-              <Text numberOfLines={1} style={[type.caption, { color: tint, fontFamily: isActive ? fonts.semibold : fonts.medium }]}>
-                {tab.label}
-              </Text>
-            </Pressable>
+            <Animated.View key={tab.key} layout={slotTransition} style={{ flex: isActive ? 2 : 1 }}>
+              <Pressable
+                accessibilityLabel={tab.label}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => undefined);
+                  onChange(tab.key);
+                }}
+                style={styles.tab}
+              >
+                <TabIcon color={tint} name={tab.key} />
+                {isActive ? (
+                  <Animated.Text
+                    entering={reduceMotion ? undefined : FadeIn.delay(60).duration(180)}
+                    maxFontSizeMultiplier={1.2}
+                    numberOfLines={1}
+                    style={[type.callout, styles.label, { color: tint, fontFamily: fonts.semibold }]}
+                  >
+                    {tab.label}
+                  </Animated.Text>
+                ) : null}
+              </Pressable>
+            </Animated.View>
           );
         })}
       </View>
@@ -72,7 +90,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
 
 function TabIcon({ color, name }: { color: string; name: TabKey }) {
   return (
-    <Svg accessibilityElementsHidden fill="none" height={24} importantForAccessibility="no" viewBox="0 0 24 24" width={24}>
+    <Svg accessibilityElementsHidden fill="none" height={22} importantForAccessibility="no" viewBox="0 0 24 24" width={22}>
       {name === 'today' && (
         <>
           <Circle cx="12" cy="12" r="4" stroke={color} strokeWidth={1.8} />
@@ -100,13 +118,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     elevation: 10,
     flexDirection: 'row',
+    minHeight: 64,
     padding: PADDING,
     shadowColor: '#1F2A27',
     shadowOffset: { height: 8, width: 0 },
     shadowOpacity: 0.12,
     shadowRadius: 20,
   },
+  label: { marginLeft: space.xs },
   pill: { borderRadius: radii.pill, bottom: PADDING, left: PADDING, position: 'absolute', top: PADDING },
-  tab: { alignItems: 'center', flex: 1, gap: 2, height: 56, justifyContent: 'center' },
+  tab: { alignItems: 'center', flexDirection: 'row', height: 52, justifyContent: 'center', paddingHorizontal: space.xs },
   wrap: { paddingBottom: space.lg + 4, paddingHorizontal: space.screen, paddingTop: space.xs },
 });

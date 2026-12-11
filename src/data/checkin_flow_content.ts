@@ -13,7 +13,7 @@ export const checkinFlowContent = {
     next: 'Ừ, hỏi tiếp đi',
     title: 'Mình hỏi thêm vài câu nữa nhé',
   },
-  intro: 'Kéo vòng sáng tới mức gần với bạn nhất. Không có đúng hay sai.',
+  intro: 'Nghĩ về 2 tuần qua, kéo vòng sáng tới mức gần với bạn nhất. Không có đúng hay sai.',
   pickHint: 'Kéo để chọn',
   reflectionLoading: 'Mình đang đọc lại những gì bạn chọn…',
   reflectionTitle: 'Mình nhận thấy',

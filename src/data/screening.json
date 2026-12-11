@@ -4,7 +4,7 @@
       "id": "who5",
       "name": "Nền cảm xúc hôm nay",
       "description": "Đo mức độ cảm thấy ổn chung - nhẹ nhàng nhất, dùng trước",
-      "timeframe": "Dạo này",
+      "timeframe": "2 tuần qua",
       "questions": [
         {
           "id": "who5_1",
@@ -60,7 +60,7 @@
       "id": "phq9",
       "name": "Độ nặng trong lòng",
       "description": "Nhìn lại cảm giác nặng nề - chỉ dùng khi nền cảm xúc thấp",
-      "timeframe": "Dạo này",
+      "timeframe": "2 tuần qua",
       "questions": [
         {
           "id": "phq9_1",
@@ -170,7 +170,7 @@
       "id": "gad7",
       "name": "Mức bồn chồn, căng thẳng",
       "description": "Nhìn lại cảm giác bất an - dùng song song với phần độ nặng trong lòng",
-      "timeframe": "Dạo này",
+      "timeframe": "2 tuần qua",
       "questions": [
         {
           "id": "gad7_1",

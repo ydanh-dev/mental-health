@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   footer: { padding: space.screen },
   loading: { gap: space.sm },
   progress: { paddingHorizontal: space.screen },
-  dial: { paddingBottom: space.md, paddingLeft: space.screen + 20, paddingRight: space.screen, paddingTop: space.md },
+  dial: { flexGrow: 1, justifyContent: 'center', paddingBottom: space.md, paddingHorizontal: space.screen, paddingTop: space.md },
   page: { flex: 1 },
   question: { gap: space.xs, paddingHorizontal: space.screen, paddingTop: space.md },
   questionText: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 28 },
