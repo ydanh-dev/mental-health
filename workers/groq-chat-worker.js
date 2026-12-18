@@ -34,6 +34,7 @@ export default {
     const payload = useLocal
       ? {
           ...restBody,
+          messages: normalizeForGemma(body.messages),
           model: env.LOCAL_AI_MODEL || 'solen-gemma3-12b-mlx',
           max_tokens: Math.min(body.max_tokens ?? 512, MAX_TOKENS),
         }
@@ -75,4 +76,24 @@ async function isOverDailyLimit(env, authorization) {
   } catch {
     return false; // shortcut: lỗi đếm thì cho qua, ưu tiên không chặn người dùng
   }
+}
+
+// Gemma 3 yêu cầu các lượt sau system phải xen kẽ chặt user / assistant.
+function normalizeForGemma(messages = []) {
+  const system = messages.filter((m) => m.role === 'system');
+  const turns = [];
+
+  for (const msg of messages) {
+    if (msg.role === 'system') continue;
+    if (!turns.length && msg.role === 'assistant') continue;
+    const prev = turns[turns.length - 1];
+
+    if (prev && prev.role === msg.role) {
+      prev.content = `${prev.content}\n${msg.content}`;
+    } else {
+      turns.push({ role: msg.role, content: msg.content });
+    }
+  }
+
+  return [...system, ...turns];
 }
