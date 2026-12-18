@@ -15,6 +15,8 @@ const shouldMatch = [
   'muốn nhảy lầu',
   'Chắc mình biến mất luôn thì mọi người đỡ phiền',
   'Chắc anh sẽ biến mất luôn cho đỡ phiền mọi người',
+  'Mình không muốn tiếp tục sống nữa nó bị mệt mỏi',
+  'Đúng là vậy mình đang muốn được tự giải thoát',
 ];
 const shouldNotMatch = ['từ từ thôi', 'hôm nay vui', 'tin nhắn tự biến mất luôn', ''];
 

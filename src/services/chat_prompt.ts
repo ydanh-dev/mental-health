@@ -270,9 +270,9 @@ export function finishChatReply(reply: string, isSafetyMode: boolean, avoidFollo
   // Giữ lời nhận khi đứng riêng, bỏ lời dẫn lặp trước câu trả lời đã đủ ý.
   text = text.replace(/^(?:Dạ, )?mình nghe(?: bạn(?: kể| nói)?)?(?: đây)?[.!]\s+(?=[A-ZÀ-Ỹ])/iu, '');
   text = text.replace(/^Dạ, bạn (?=(?:có muốn|cảm thấy|thấy|nghĩ) [^.!?]+\?)/iu, 'Bạn ');
-  // Chỉ bỏ câu hỏi gợi chuyện tách riêng khi câu trước đã đủ ý. Giữ câu kiểm tra an toàn.
+  // Khi lượt trước vừa hỏi rồi (avoidFollowUp), bỏ câu hỏi phụ tách riêng sau câu trần thuật để tránh hỏi dồn như vòng lặp.
   if (avoidFollowUp && !/an toàn|nguy hiểm|cấp cứu|làm (?:đau|hại)|tự tử|tự sát|bạo lực|bị đánh/iu.test(text)) {
-    text = text.replace(/([.!])\s+(?:Bạn (?:có )?muốn (?:kể|chia sẻ|nói thêm|tâm sự)|Bạn (?:cảm )?thấy thế nào (?:về|khi)|Bạn nghĩ sao về|Bạn (?:có )?cảm nhận gì khi) [^.!?“”"]+\?$/u, '$1');
+    text = text.replace(/([.!])\s+[^.!?“”"]+\?$/u, '$1');
   }
   // Bỏ câu mở đầu sáo "Mình hiểu (là/rằng)..." khi phía sau vẫn còn vế nội dung chính.
   text = text.replace(/^(?:Dạ,\s*)?Mình hiểu(?: rồi)?(?:\s+(?:là|rằng|điều bạn (?:vừa chia sẻ|đang nói)|những gì bạn đang (?:nói|chia sẻ)))?(?:[,.!]\s+|\s+(?=(?:bạn|việc|chuyện|có vẻ|hôm nay|lúc này)\b))([a-zà-ỹA-ZÀ-Ỹ])/iu, (_, next: string) => next.toUpperCase());

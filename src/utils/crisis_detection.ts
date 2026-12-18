@@ -4,7 +4,8 @@ const stripDiacritics = (text: string) =>
 // Khớp trên văn bản đã bỏ dấu: gõ có dấu hay không dấu đều bắt được.
 const plainPatterns = [
   /muon\s+chet/,
-  /khong\s+(con\s+)?muon\s+(song|tinh\s+day|thuc\s+day)/,
+  /khong\s+(con\s+)?muon\s+(?:tiep\s+tuc\s+)?(song|tinh\s+day|thuc\s+day)/,
+  /(?:muon|dang\s+muon|tim\s+cach)\s+(?:duoc\s+)?tu\s+giai\s+thoat/,
   /ket\s+thuc\s+(cuoc\s+doi|moi\s+thu|tat\s+ca)/,
   /tu\s+sat/,
   /(lam\s+dau|tu\s+lam\s+hai|tu\s+lam\s+ton\s+thuong)\s+(ban\s+than|minh)/,
