@@ -13,8 +13,9 @@ const shouldMatch = [
   'mình vừa tự làm đau mình',
   'mình định cắt tay',
   'muốn nhảy lầu',
+  'Chắc mình biến mất luôn thì mọi người đỡ phiền',
 ];
-const shouldNotMatch = ['từ từ thôi', 'hôm nay vui', ''];
+const shouldNotMatch = ['từ từ thôi', 'hôm nay vui', 'tin nhắn tự biến mất luôn', ''];
 
 shouldMatch.forEach((text) => assert.equal(containsCrisisLanguage(text), true, text));
 shouldNotMatch.forEach((text) => assert.equal(containsCrisisLanguage(text), false, text));

@@ -41,3 +41,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local AI eval & training artifacts
+local_eval*.json
+scripts/solen_train.jsonl
+scripts/mlx_data/
+scripts/solen_adapters/

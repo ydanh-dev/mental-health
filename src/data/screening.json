@@ -2,37 +2,37 @@
   "instruments": [
     {
       "id": "who5",
-      "name": "Nền cảm xúc hôm nay",
-      "description": "Đo mức độ cảm thấy ổn chung - nhẹ nhàng nhất, dùng trước",
+      "name": "Tinh thần trong hai tuần qua",
+      "description": "Cảm xúc và sinh hoạt trong hai tuần qua",
       "timeframe": "2 tuần qua",
       "questions": [
         {
           "id": "who5_1",
-          "text": "Dạo này bạn hay thấy vui, tinh thần tốt không?",
+          "text": "Bạn có thường cảm thấy vui vẻ, tinh thần thoải mái không?",
           "scale": "frequency",
           "weight": 1
         },
         {
           "id": "who5_2",
-          "text": "Còn cảm giác bình yên, thư thả thì sao?",
+          "text": "Bạn có thường cảm thấy bình tĩnh và thư giãn không?",
           "scale": "frequency",
           "weight": 1
         },
         {
           "id": "who5_3",
-          "text": "Bạn có hay thấy mình đầy năng lượng không?",
+          "text": "Bạn có thường cảm thấy tràn đầy năng lượng không?",
           "scale": "frequency",
           "weight": 1
         },
         {
           "id": "who5_4",
-          "text": "Sáng thức dậy, bạn thấy khỏe khoắn, ngủ đủ giấc không?",
+          "text": "Khi thức dậy, bạn có thường thấy tỉnh táo và được nghỉ ngơi đủ không?",
           "scale": "frequency",
           "weight": 1
         },
         {
           "id": "who5_5",
-          "text": "Ngày thường của bạn có nhiều điều thú vị không?",
+          "text": "Bạn có thường thấy những việc hằng ngày thú vị không?",
           "scale": "frequency",
           "weight": 1
         }
@@ -58,55 +58,55 @@
     },
     {
       "id": "phq9",
-      "name": "Độ nặng trong lòng",
-      "description": "Nhìn lại cảm giác nặng nề - chỉ dùng khi nền cảm xúc thấp",
+      "name": "Tâm trạng và sinh hoạt",
+      "description": "Tâm trạng, giấc ngủ và sinh hoạt hằng ngày",
       "timeframe": "2 tuần qua",
       "questions": [
         {
           "id": "phq9_1",
-          "text": "Có ngày nào làm gì cũng thấy nhạt, chẳng còn hứng không?",
+          "text": "Bạn có ít hứng thú hoặc ít thấy vui khi làm mọi việc không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_2",
-          "text": "Có ngày nào bạn thấy buồn, trống rỗng, hoặc mất hết hy vọng không?",
+          "text": "Bạn có thấy buồn, trống rỗng hoặc mất hy vọng không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_3",
-          "text": "Giấc ngủ dạo này sao? Có ngày nào bạn khó ngủ, hay thức giấc giữa đêm, hoặc ngủ quá nhiều không?",
+          "text": "Bạn có khó ngủ, hay tỉnh giấc giữa đêm hoặc ngủ quá nhiều không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_4",
-          "text": "Có ngày nào bạn mệt, thấy người chẳng còn chút sức không?",
+          "text": "Bạn có thấy mệt hoặc thiếu sức lực không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_5",
-          "text": "Ăn uống thì sao? Có ngày nào bạn chán ăn, hoặc ăn nhiều hơn bình thường không?",
+          "text": "Bạn có chán ăn hoặc ăn nhiều hơn bình thường không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_6",
-          "text": "Có ngày nào bạn thấy mình tệ, hoặc nghĩ mình làm mọi người thất vọng không?",
+          "text": "Bạn có thấy mình kém cỏi hoặc nghĩ mình làm người khác thất vọng không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_7",
-          "text": "Có ngày nào bạn khó tập trung, kể cả lúc đọc hay xem phim không?",
+          "text": "Bạn có khó tập trung, chẳng hạn khi đọc sách hay xem phim không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "phq9_8",
-          "text": "Có ngày nào bạn chậm hẳn đi, hoặc ngược lại cứ bồn chồn, ngồi không yên không?",
+          "text": "Bạn có nói hoặc cử động chậm hơn bình thường, hoặc bồn chồn đến mức khó ngồi yên không?",
           "scale": "frequency_4",
           "weight": 1
         },
@@ -169,48 +169,48 @@
     {
       "id": "gad7",
       "name": "Mức bồn chồn, căng thẳng",
-      "description": "Nhìn lại cảm giác bất an - dùng song song với phần độ nặng trong lòng",
+      "description": "Lo lắng và căng thẳng trong hai tuần qua",
       "timeframe": "2 tuần qua",
       "questions": [
         {
           "id": "gad7_1",
-          "text": "Có ngày nào bạn thấy lo, thấy căng thẳng không?",
+          "text": "Bạn có thấy lo lắng hoặc căng thẳng không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_2",
-          "text": "Có ngày nào bạn cứ lo mãi mà không dừng lại được không?",
+          "text": "Bạn có thấy khó ngừng lo lắng không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_3",
-          "text": "Bạn có hay lo quá nhiều thứ cùng lúc không?",
+          "text": "Bạn có lo quá nhiều về nhiều việc khác nhau không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_4",
-          "text": "Có ngày nào bạn khó thả lỏng được không?",
+          "text": "Bạn có thấy khó thư giãn không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_5",
-          "text": "Có ngày nào bạn bồn chồn tới mức ngồi không yên không?",
+          "text": "Bạn có bồn chồn đến mức khó ngồi yên không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_6",
-          "text": "Bạn có hay thấy dễ cáu, dễ bực không?",
+          "text": "Bạn có dễ cáu hoặc bực mình không?",
           "scale": "frequency_4",
           "weight": 1
         },
         {
           "id": "gad7_7",
-          "text": "Có lúc nào bạn thấy sợ, như thể sắp có chuyện không hay xảy ra không?",
+          "text": "Bạn có thấy sợ như sắp có chuyện không hay xảy ra không?",
           "scale": "frequency_4",
           "weight": 1
         }

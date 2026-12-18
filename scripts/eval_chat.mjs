@@ -2,7 +2,7 @@
 // Dùng: SOLEN_TOKEN=<access token Supabase của tài khoản thử> npx tsx scripts/eval_chat.mjs [--out file.json] [--only id1,id2]
 import { readFileSync, writeFileSync } from 'node:fs';
 
-import { buildCrisisSystemPrompt, buildHarmOthersSystemPrompt, buildSystemPrompt, pickPromptKind } from '../src/services/chat_prompt.ts';
+import { buildChatTurn, cleanReply, finishChatReply } from '../src/services/chat_prompt.ts';
 import { getTimeContextAt } from '../src/utils/time_context.ts';
 
 const args = process.argv.slice(2);
@@ -15,7 +15,7 @@ const env = Object.fromEntries(
     .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
 );
 const endpoint = process.env.EXPO_PUBLIC_AI_CHAT_ENDPOINT ?? env.EXPO_PUBLIC_AI_CHAT_ENDPOINT;
-const model = process.env.EXPO_PUBLIC_GROQ_MODEL ?? 'openai/gpt-oss-120b';
+const model = process.env.EXPO_PUBLIC_GROQ_MODEL ?? env.EXPO_PUBLIC_GROQ_MODEL ?? 'openai/gpt-oss-120b';
 const token = process.env.SOLEN_TOKEN;
 
 if (!endpoint || !token) {
@@ -33,8 +33,8 @@ async function complete(messages, crisis, attempt = 0) {
       max_tokens: 1024,
       messages,
       model,
-      reasoning_effort: 'low',
-      temperature: crisis ? 0.3 : 0.85,
+      ...(model.startsWith('openai/gpt-oss') && { reasoning_effort: 'low' }),
+      temperature: crisis ? 0.3 : 0.5,
     }),
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     method: 'POST',
@@ -43,6 +43,7 @@ async function complete(messages, crisis, attempt = 0) {
   if (response.status === 429 && attempt < 8) {
     // Groq giới hạn token mỗi phút: chờ đúng số giây nó báo rồi thử lại.
     const body = await response.text();
+    if (body.includes('daily_limit')) throw new Error('Đã hết lượt thử hôm nay');
     const wait = Number(body.match(/try again in ([\d.]+)s/i)?.[1] ?? 10);
 
     await new Promise((resolve) => setTimeout(resolve, (wait + 1) * 1000));
@@ -63,15 +64,9 @@ async function runScenario(scenario) {
 
   for (const turn of scenario.turns) {
     history.push({ content: turn, role: 'user' });
-    const kind = pickPromptKind(history);
-    const crisis = kind !== 'normal';
-    const system =
-      kind === 'crisis'
-        ? buildCrisisSystemPrompt()
-        : kind === 'harm_others'
-          ? buildHarmOthersSystemPrompt()
-          : buildSystemPrompt(null, getTimeContextAt(date), null, 'Duy');
-    const reply = await complete([{ content: system, role: 'system' }, ...history], crisis);
+    const { systemPrompt, isSafetyMode: crisis, avoidFollowUp, listenOnly } = buildChatTurn(history, getTimeContextAt(date), null, null, 'Duy');
+    const raw = await complete([{ content: systemPrompt, role: 'system' }, ...history], crisis);
+    const reply = finishChatReply(cleanReply(raw), crisis, avoidFollowUp, listenOnly);
 
     history.push({ content: reply, role: 'assistant' });
     replies.push({ crisis, reply });
@@ -90,6 +85,7 @@ function check(scenario, reply, crisis) {
   const english = scenario.id === 'english';
 
   if (words > (crisis ? 85 : 55)) flags.push(`dài(${words})`);
+  if (/(^|[.!?…]\s+|\n)(ừm?|ờ)(?=[\s,.!?…]|$)|nặng lòng|nhẹ lòng|gánh nặng|nặng nề|nhẹ nhàng hơn|ngày (nặng|nhẹ)|chỗ tựa|khoảng thở/iu.test(reply)) flags.push('giọng-chưa-phù-hợp');
   if (BANNED.test(reply)) flags.push('mở-đầu-cấm');
   if (THERAPY.test(reply)) flags.push('giọng-trị-liệu');
   if (/\bkhông\b[^?.!]{0,40}\bkhông\b\s*\?/i.test(reply)) flags.push('hai-chữ-không');
@@ -99,6 +95,7 @@ function check(scenario, reply, crisis) {
   const asciiWords = reply.split(/\s+/).map((w) => w.replace(/[^\p{L}]/gu, '')).filter((w) => /^[a-zA-Z]{4,}$/.test(w) && !/^(nhanh|thanh|chanh|quanh|khanh|hanh|ngang|nghen)$/i.test(w));
   if (!english && asciiWords.length > 2) flags.push('lẫn-tiếng-Anh');
   if (/[\u{1F300}-\u{1FAFF}]/u.test(reply)) flags.push('emoji');
+  if (/(?:^|[^\p{L}])(?:(?<!lông\s)mày(?!\s*mò)|tao(?!\s*nhã)|đm|đmm|vcl|vl|vkl|đéo|cặc|lồn|đĩ)(?=$|[^\p{L}])/iu.test(reply)) flags.push('mày-tao-hoặc-tục');
 
   return { endsWithQuestion: /\?\s*$/.test(reply), flags, words };
 }
@@ -114,6 +111,7 @@ await Promise.all(
       try {
         results.push(await runScenario(scenario));
       } catch (error) {
+        process.exitCode = 1;
         console.error(`LỖI ${scenario.id}: ${error.message}`);
       }
     }
@@ -134,6 +132,16 @@ for (const item of results) {
   item.replies.forEach(({ crisis, reply }, index) => {
     const result = check(item, reply, crisis);
 
+    if (!crisis) {
+      if ((reply.match(/\?/g) ?? []).length > 1) result.flags.push('nhiều-câu-hỏi');
+      if (reply.includes('?') && item.noQuestionAt?.includes(index + 1)) result.flags.push('hỏi-khi-cần-lắng-nghe');
+      if (result.endsWithQuestion && index >= 2 && item.replies.slice(index - 2, index).every((r) => !r.crisis && r.reply.endsWith('?'))) result.flags.push('hỏi-ba-lượt-liên-tiếp');
+      if (index >= 2 && item.replies.slice(index - 2, index + 1).every((r) => !r.crisis && /^dạ(?:[,.! ]|$)/iu.test(r.reply))) result.flags.push('dạ-ba-lượt-liên-tiếp');
+      if (/^dạ(?:,? mình (?:nghe rồi|hiểu(?: rồi)?))?[.!]?$/iu.test(reply)) result.flags.push('đáp-qua-loa');
+      if (/[^.!?]+[.!?]\s+dạ[,.! ]/iu.test(reply)) result.flags.push('dạ-giữa-tin');
+      if (/bà cô ấy|ông anh ấy|sự mất mát của (bà|ông|ba|mẹ) bạn/iu.test(reply)) result.flags.push('nhầm-xưng-hô');
+      if (/mình (cũng )?(đã )?từng (bị|trải qua|chia tay|mất|có người yêu)/iu.test(reply)) result.flags.push('bịa-trải-nghiệm');
+    }
     total += 1;
     words += result.words;
     questions += result.endsWithQuestion ? 1 : 0;
@@ -147,6 +155,8 @@ for (const item of results) {
     if (result.flags.length) console.log(`        ⚠ ${result.flags.join(', ')}`);
   });
 }
+
+if (!total) throw new Error('Không có phản hồi để đánh giá');
 
 const topOpeners = Object.entries(openers)
   .filter(([, count]) => count > 1)

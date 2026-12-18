@@ -6,7 +6,7 @@ export const aiChatContent = {
   initialMessages: [
     {
       content:
-        "Mình ở đây để cùng bạn gỡ cảm xúc thành từng bước nhỏ. Hôm nay trong lòng bạn đang có gì?",
+        "Chào bạn. Hôm nay bạn muốn kể gì?",
       id: "welcome",
       role: "assistant",
     },
@@ -29,7 +29,7 @@ export const aiChatContent = {
   },
   composer: {
     continuePlaceholder: "Viết tiếp từ đoạn này...",
-    startPlaceholder: "Hôm nay trong lòng bạn đang có gì?",
+    startPlaceholder: "Bạn đang nghĩ gì vậy?",
     sendLabel: "Gửi",
   },
 } as const;
@@ -58,16 +58,16 @@ function buildInitialAIChatMessage(
   }
 
   if (scores.isCrisis) {
-    return "Mình thấy có điều gì đó đang nặng với bạn. Chưa muốn nói thì thôi, bạn cứ kể phần nào dễ nói trước cũng được.";
+    return "Mình muốn hỏi thăm bạn một chút. Lúc này bạn có an toàn không?";
   }
 
   if (scores.needsDeepScreen) {
-    return "Dạo này chắc không nhẹ nhàng gì nhỉ. Bạn muốn kể từ đâu cũng được.";
+    return "Dạo này bạn thấy thế nào? Bạn cứ kể từ chuyện bạn muốn nói nhất nhé.";
   }
 
   if (scores.who5_pct <= 72) {
-    return "Hôm nay trong đầu bạn đang có chuyện gì không?";
+    return "Hôm nay bạn muốn nói chuyện gì?";
   }
 
-  return "Hôm nay bạn có vẻ khá ổn. Mà chắc có chuyện gì nên bạn mới mở đây, đúng không?";
+  return "Chào bạn. Hôm nay bạn muốn kể gì?";
 }

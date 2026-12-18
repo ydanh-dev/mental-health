@@ -31,15 +31,15 @@ export function buildMoodInsight(entries: MoodEntry[]) {
 
   if (sortedEntries.length < 3) {
     return sortedEntries.length === 1
-      ? "Mình đã ghi lại lần nhìn lại đầu tiên của bạn."
-      : `Mình đã ghi lại ${sortedEntries.length} lần bạn dừng lại lắng nghe chính mình.`;
+      ? "Bạn đã hoàn thành lần đánh giá đầu tiên."
+      : `Bạn đã hoàn thành ${sortedEntries.length} lần đánh giá.`;
   }
 
   if (
     recentEntries.length === 3 &&
     recentEntries.every((entry) => entry.who5_pct < 50)
   ) {
-    return "Mấy ngày gần đây có vẻ khá nặng. Không cần vội - cứ từng ngày thôi.";
+    return "Cả ba lần đánh giá gần nhất đều cho thấy tinh thần của bạn chưa được tốt.";
   }
 
   const sevenDaysAgo = startOfDay(addDays(new Date(), -6));
@@ -50,11 +50,11 @@ export function buildMoodInsight(entries: MoodEntry[]) {
   ).length;
 
   if (recentLateNightCount >= 2) {
-    return "Gần đây bạn hay mở Solen lúc đêm khuya. Có điều gì đang khó ngủ không?";
+    return `Trong bảy ngày qua, bạn đã làm bài đánh giá vào đêm khuya ${recentLateNightCount} lần.`;
   }
 
   if (sortedEntries[0]?.highItems.includes("phq9_3")) {
-    return "Giấc ngủ đang bị ảnh hưởng thời điểm này.";
+    return "Ở lần đánh giá gần nhất, bạn cho biết gần như ngày nào bạn cũng gặp vấn đề về giấc ngủ.";
   }
 
   const thisWeekAverage = getWeekAverage(sortedEntries, 0);
@@ -62,11 +62,11 @@ export function buildMoodInsight(entries: MoodEntry[]) {
 
   if (thisWeekAverage !== null && previousWeekAverage !== null) {
     if (thisWeekAverage - previousWeekAverage >= 20) {
-      return "Tuần này có vẻ nhẹ hơn tuần trước một chút.";
+      return "Kết quả trung bình tuần này tốt hơn tuần trước.";
     }
 
     if (previousWeekAverage - thisWeekAverage >= 20) {
-      return "Tuần này có vẻ nặng hơn bình thường.";
+      return "Kết quả trung bình tuần này thấp hơn tuần trước.";
     }
   }
 
@@ -75,7 +75,7 @@ export function buildMoodInsight(entries: MoodEntry[]) {
     (entry) => new Date(entry.timestamp) >= thirtyDaysAgo,
   ).length;
 
-  return `Bạn đã dừng lại để lắng nghe bản thân ${count} lần gần đây.`;
+  return `Bạn đã làm bài đánh giá ${count} lần trong 30 ngày qua.`;
 }
 
 export function buildWeekSummary(entries: MoodEntry[], weekOffset: number) {
@@ -90,14 +90,14 @@ export function buildWeekSummary(entries: MoodEntry[], weekOffset: number) {
 
 export function buildMoodLevel(who5Pct: number) {
   if (who5Pct >= 72) {
-    return "Cảm xúc khá nhẹ nhàng";
+    return "Tinh thần khá tốt";
   }
 
   if (who5Pct >= 50) {
-    return "Cảm xúc tương đối tốt";
+    return "Tinh thần ở mức trung bình";
   }
 
-  return "Cảm xúc khá nặng nề";
+  return "Tinh thần chưa được tốt";
 }
 
 export function buildWeeklyProgress(entries: MoodEntry[], weekCount = 5) {
@@ -145,11 +145,11 @@ export function buildWeeklyTrendText(entries: MoodEntry[]) {
   const difference = (latestWeek.average ?? 0) - (previousWeek.average ?? 0);
 
   if (difference >= 12) {
-    return "Tuần này đang nhẹ hơn tuần trước.";
+    return "Kết quả trung bình tăng giữa hai tuần có dữ liệu gần nhất.";
   }
 
   if (difference <= -12) {
-    return "Tuần này có vẻ nặng hơn tuần trước.";
+    return "Kết quả trung bình giảm giữa hai tuần có dữ liệu gần nhất.";
   }
 
   return "Mấy tuần gần đây khá ổn định.";

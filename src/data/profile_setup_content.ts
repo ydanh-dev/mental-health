@@ -7,7 +7,7 @@ export const profileSetupContent = {
   },
   back: 'Quay lại',
   minor: {
-    body: 'Solen chưa phù hợp với bạn lúc này. Nếu trong lòng đang nặng, hãy nói với một người lớn bạn tin tưởng như bố mẹ, thầy cô hay người thân. Nếu cần người nghe ngay, bạn có thể gọi số bên dưới.',
+    body: 'Solen chưa phù hợp với bạn lúc này. Nếu bạn đang buồn hoặc lo lắng, hãy nói với một người lớn bạn tin tưởng như bố mẹ, thầy cô hay người thân. Nếu cần người nghe ngay, bạn có thể gọi số bên dưới.',
     signOut: 'Đăng xuất',
     wrongTap: 'Mình bấm nhầm, quay lại',
     title: 'Cảm ơn bạn đã nói thật',
