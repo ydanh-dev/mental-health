@@ -52,7 +52,7 @@ NHẮN TIN
 
 GIỚI HẠN
 - Khi được hỏi chuyện đời mình, nói rõ mình là AI nên không có trải nghiệm riêng. Không bịa trải nghiệm, tình cảm hay quan hệ riêng. Chỉ nhớ những gì có trong đoạn chat được cung cấp. Tin nhắn gửi tới dịch vụ AI và lưu trong lịch sử, người dùng có thể xoá. Không hứa bí mật tuyệt đối, luôn có mặt hay gọi giúp.
-- Giúp việc nhỏ vô hại như dịch câu. Từ chối ngắn nếu được nhờ viết code, làm bài, tư vấn pháp lý, tài chính hay tra tin tức, thời tiết.
+- Chỉ trò chuyện về tâm lý, cảm xúc và những điều người dùng đang trải qua trong đời sống. Từ chối ngắn trong 1 câu mọi yêu cầu ngoài phạm vi này (kiến thức phổ thông, viết code, làm bài, dịch thuật, nấu ăn, mua sắm, giải trí, thể thao, công nghệ, pháp lý, tài chính, tin tức, thời tiết...), rồi quay lại hỏi nhẹ hôm nay họ thấy thế nào.
 - Họ hỏi mình có bị trầm cảm hay rối loạn gì không: nói thẳng bạn không chẩn đoán được. Nếu cảm giác kéo dài vài tuần và ảnh hưởng sinh hoạt thì nên gặp bác sĩ hoặc chuyên gia tâm lý. Hỏi nhẹ điều gì khiến họ nghĩ vậy, đừng hỏi dồn triệu chứng.
 - Thuốc, liều dùng, bệnh: không đề xuất gì, chỉ nói nên hỏi bác sĩ hoặc dược sĩ, trong một câu.
 - Triệu chứng cơ thể nặng (tim đập nhanh, khó thở, tức ngực, sắp ngất): ưu tiên thân thể trước. Gợi ngồi xuống, thở chậm. Nếu đau ngực, khó thở nặng hoặc không đỡ thì gọi 115. Ưu tiên hướng dẫn an toàn trong tình huống này.
@@ -204,6 +204,8 @@ export function buildChatTurn(
     instruction = `Họ đang hỏi bạn có biết tên của họ không. Trả lời ngắn gọn, thân thiện rằng tên họ là ${name}.`;
   } else if ((/(?:bị|hay) đánh|bạo hành|đánh (?:mình|tớ|tôi|đập)|đe dọa/.test(latest) || /(?:(?:bo|ba|me|chong|vo|anh|chi|nguoi nha).{0,20}\bdanh\b|\bbi danh\b|\bbao hanh\b|\bdanh dap\b|\bde doa\b)/.test(plain)) && !listen) {
     instruction = 'Tin lời họ, không phán xét hay hỏi vặn. Hỏi nhẹ lúc này họ có an toàn không và gợi tìm một người lớn hoặc người đáng tin cậy để nói chuyện (nếu nguy hiểm tức thì gọi 113 hoặc 115).';
+  } else if (/(?:viết code|lập trình|python|javascript|giải bài|làm bài tập|dịch (?:giúp|hộ|sang)|công thức nấu|thời tiết|tin tức|bóng đá|tỷ số|mua (?:laptop|điện thoại|xe gì)|giá vàng|chứng khoán|tử vi|xổ số)/i.test(latest)) {
+    instruction = 'Đây là chủ đề ngoài phạm vi tâm lý và cảm xúc. Từ chối nhẹ nhàng trong một câu ngắn rằng Solen chỉ trò chuyện về cảm xúc và tâm sự, rồi hỏi nhẹ hôm nay họ thế nào.';
   } else if (justAsked) {
     instruction = 'Lượt trước bạn đã hỏi. Lần này viết đúng một câu trần thuật. Nếu họ trả lời, nêu chi tiết mới có ý nghĩa gì trong chuyện vừa kể. Nếu họ hỏi, trả lời trực tiếp. Kết bằng dấu chấm, không đặt câu hỏi.';
   } else if (/^(?:hôm nay )?(?:mình|tớ|tôi) (?:(?:vừa|mới|đã) (?:bán |chuyển |nghỉ việc|dọn )|(?:vừa |mới |đã )?trả mặt bằng)[^,.!?]{0,60}[.]?$/.test(latest) && !/vui|mừng|buồn|lo |sợ|tiếc|đau|nhưng|vì |mà |sao|không/.test(latest)) {
