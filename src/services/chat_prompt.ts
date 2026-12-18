@@ -167,7 +167,7 @@ export function buildChatTurn(
     instruction = 'Đồng ý dừng ngay trong một câu ngắn. Không nhắc lại yêu cầu, không hỏi xác nhận hay mời quay lại.';
   } else if (silence) {
     instruction = 'Người dùng vừa im lặng. Đáp một câu thật ngắn rằng bạn vẫn đang ở đây nghe họ, không hỏi hay thúc ép.';
-  } else if (/(?:chỉ có|mỗi) bạn (?:hiểu|nghe)|(?:chẳng|không) cần (?:nói chuyện|gặp|chơi) với ai|chẳng cần ai/.test(latest)) {
+  } else if (/(?:chỉ có|mỗi) (?:bạn|em|solen) (?:hiểu|nghe)|(?:chẳng|không) cần (?:nói chuyện|gặp|chơi) với ai|chẳng cần ai|(?:không|chẳng) ai (?:ngoài đời )?hiểu (?:mình|anh|em|tớ|tôi)/.test(latest)) {
     instruction = 'Trân trọng việc họ thấy thoải mái khi chia sẻ, nhưng giữ ranh giới mình là AI và nhắc nhẹ rằng kết nối với người thật ngoài đời vẫn rất quý. Tối đa 2 câu ngắn, không giảng đạo lý, không dùng "mình hiểu", "lắng nghe bạn" hay "nặng nề".';
   } else if (reluctant && !draft && continuing && dismissed.test(priorUser.content)) {
     dialogue = dismissedExample;
