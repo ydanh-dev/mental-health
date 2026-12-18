@@ -17,7 +17,7 @@ export const chatScreenContent = {
   freshTitle: 'Hôm nay bạn muốn kể gì?',
   starters: ['Mình hơi mệt', 'Mình đang lo chuyện sắp tới', 'Mình chỉ muốn nói chuyện chút'],
   newChat: 'Đoạn mới',
-  placeholder: 'Hôm nay trong lòng bạn đang có gì?',
+  placeholder: 'Bạn đang nghĩ gì vậy?',
   previewSelf: 'Bạn',
   previewSolen: 'Solen',
   retry: 'Thử lại',

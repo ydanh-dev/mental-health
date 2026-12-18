@@ -403,8 +403,8 @@ function openingLines(hour: number) {
       : hour >= 11 && hour < 18
         ? 'Hôm nay của bạn sao rồi?'
         : hour >= 18 && hour < 22
-          ? 'Tối rồi, hôm nay có chuyện gì đọng lại không?'
-          : 'Khuya rồi, bạn thức vì chuyện gì vậy?';
+          ? 'Hôm nay có chuyện gì bạn muốn kể không?'
+          : 'Khuya rồi, bạn muốn trò chuyện một chút không?';
 
   return [first, content.freshTitle, 'Kể mình nghe một chuyện nhỏ cũng được.', 'Bạn đang nghĩ gì vậy?', 'Mình nghe đây, từ từ thôi.'];
 }

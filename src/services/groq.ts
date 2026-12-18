@@ -1,7 +1,7 @@
 import type { ScoreResult } from '../hooks/use_scoring';
 import type { OnboardingProfile } from '../types/onboarding';
 import { getTimeContext } from '../utils/time_context';
-import { buildCrisisSystemPrompt, buildHarmOthersSystemPrompt, buildSystemPrompt, pickPromptKind } from './chat_prompt';
+import { buildChatTurn, cleanReply, finishChatReply } from './chat_prompt';
 import { getSupabaseClient, isSupabaseConfigured } from './supabase';
 
 export type GroqChatMessage = {
@@ -83,54 +83,26 @@ export async function requestGroqChatCompletion({
   return cleanReply(content);
 }
 
-// Model đôi khi chèn ký tự vô hình hoặc hàng loạt dòng trống: bỏ hết, giữ tối đa một dòng trống giữa các đoạn.
-const GENERIC_CLOSER = /^(nếu (bạn )?(muốn|cần)[^.?!]*(mình|tôi)[^.?!]*|(mình|tôi) (luôn )?(sẵn sàng|ở đây|lắng nghe)[^.?!]*)[.!]?$/i;
-
-// Bỏ câu kết sáo ("Nếu muốn nói thêm, mình sẵn sàng nghe") khi trước đó đã có câu nội dung.
-export function stripGenericCloser(text: string) {
-  const sentences = text.match(/[^.?!]+[.?!]*\s*/g) ?? [text];
-  const last = sentences[sentences.length - 1]?.trim() ?? '';
-
-  return sentences.length > 1 && GENERIC_CLOSER.test(last) ? sentences.slice(0, -1).join('').trim() : text;
-}
-
-export function cleanReply(text: string) {
-  return text
-    .replace(/[\u200B-\u200D\uFEFF\uFFFC\u00A0]/g, ' ')
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
 export async function sendMessage(
   messages: ConversationMessage[],
   scores: ScoreResult | null | undefined,
   onboardingProfile?: OnboardingProfile | null,
   displayName?: string,
 ): Promise<string> {
-  // Chỉ xét vài tin gần nhất để cả cuộc chat không bị kẹt ở chế độ an toàn mãi.
-  const kind = pickPromptKind(messages);
-  const isSafetyMode = kind !== 'normal';
-  const systemPrompt =
-    kind === 'crisis'
-      ? buildCrisisSystemPrompt()
-      : kind === 'harm_others'
-        ? buildHarmOthersSystemPrompt()
-        : buildSystemPrompt(scores, getTimeContext(), onboardingProfile, displayName);
-
+  const { systemPrompt, isSafetyMode, avoidFollowUp, listenOnly } = buildChatTurn(messages, getTimeContext(), scores, onboardingProfile, displayName);
   const reply = await requestGroqChatCompletion({
     messages: [
       { content: systemPrompt, role: 'system' },
-      ...messages.map(({ content, role }) => ({
-        content,
+      ...messages.slice(-12).map(({ content, role }) => ({
+        content: content.slice(0, 1200),
         role,
       })),
     ],
     responseFormat: 'text',
-    temperature: isSafetyMode ? 0.3 : 0.85,
+    temperature: isSafetyMode ? 0.3 : 0.5,
   });
 
-  return isSafetyMode ? reply.replace(/^Tôi /, 'Mình ') : stripGenericCloser(reply);
+  return finishChatReply(reply, isSafetyMode, avoidFollowUp, listenOnly);
 }
 
 async function readGroqErrorDetail(response: Response): Promise<string> {

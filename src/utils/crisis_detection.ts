@@ -16,6 +16,7 @@ const plainPatterns = [
   /toi\s+se\s+chet/,
   /chet\s+cho\s+xong/,
   /bien\s+mat\s+khoi\s+(the\s+gioi|cuoc\s+song)/,
+  /(?:muon|chac\s+minh|minh\s+muon)\s+bien\s+mat\s+luon/,
   /song\s+de\s+lam\s+gi/,
   /khong\s+con\s+muon\s+ton\s+tai/,
   /i\s+want\s+to\s+die/,

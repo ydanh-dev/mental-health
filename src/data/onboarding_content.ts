@@ -8,10 +8,10 @@ export const onboardingContent = {
     skip: 'Bỏ qua',
   },
   intro: {
-    eyebrow: 'Bắt đầu nhẹ thôi',
+    eyebrow: 'Làm quen với Solen',
     title: 'Để Solen hiểu bạn hơn một chút.',
     description:
-      'Ba câu ngắn này giúp phần trò chuyện đi đúng nhịp với bạn hơn. Bạn có thể đổi sau.',
+      'Ba câu hỏi này giúp Solen hiểu bạn muốn trò chuyện về điều gì. Bạn có thể đổi sau.',
   },
   steps: [
     {
@@ -20,12 +20,12 @@ export const onboardingContent = {
       title: 'Bạn muốn Solen giúp gì trước?',
     },
     {
-      description: 'Không cần chính xác tuyệt đối. Chọn những điều hay làm lòng bạn chùng xuống.',
+      description: 'Bạn có thể chọn nhiều câu trả lời.',
       key: 'triggers',
-      title: 'Điều gì thường chạm vào cảm xúc của bạn?',
+      title: 'Điều gì thường khiến bạn căng thẳng?',
     },
     {
-      description: 'Chọn nhịp gần nhất trong thời gian này.',
+      description: 'Chọn câu mô tả đúng nhất giấc ngủ gần đây của bạn.',
       key: 'sleep',
       title: 'Giấc ngủ gần đây thế nào?',
     },
@@ -38,24 +38,24 @@ export const onboardingGoals: Array<{
   title: string;
 }> = [
   {
-    body: 'Nhận ra cảm giác trước khi nó thành một khối lớn.',
+    body: 'Nhận biết khi nào bạn buồn, lo lắng hay bực mình.',
     id: 'understand_feelings',
     title: 'Hiểu cảm xúc hơn',
   },
   {
-    body: 'Nhìn lại nhịp nghỉ, tối muộn và cảm giác khi thức dậy.',
+    body: 'Theo dõi giờ đi ngủ và cảm giác khi thức dậy.',
     id: 'sleep_better',
-    title: 'Ngủ nhẹ hơn',
+    title: 'Ngủ ngon hơn',
   },
   {
-    body: 'Tách bớt những thứ đang dồn vào cùng lúc.',
+    body: 'Xem việc nào đang khiến bạn căng thẳng nhất.',
     id: 'reduce_overload',
     title: 'Bớt quá tải',
   },
   {
-    body: 'Có một điểm dừng nhỏ đều đặn mỗi ngày.',
+    body: 'Dành vài phút mỗi ngày để xem mình cảm thấy thế nào.',
     id: 'build_rhythm',
-    title: 'Tạo nhịp nhìn lại',
+    title: 'Theo dõi cảm xúc',
   },
 ];
 
@@ -77,7 +77,7 @@ export const onboardingTriggers: Array<{
   {
     body: 'Những điều chưa rõ, kế hoạch đổi liên tục, hoặc phải chờ đợi.',
     id: 'uncertainty',
-    title: 'Sự mơ hồ',
+    title: 'Những điều chưa chắc chắn',
   },
   {
     body: 'Cảm giác phải làm tốt hơn, nhanh hơn, đúng hơn.',
@@ -87,7 +87,7 @@ export const onboardingTriggers: Array<{
   {
     body: 'Quá nhiều thông báo, nội dung, âm thanh, hoặc việc cần nhớ.',
     id: 'too_much_input',
-    title: 'Quá nhiều đầu vào',
+    title: 'Quá nhiều thông tin',
   },
 ];
 
@@ -117,7 +117,7 @@ export const onboardingSleepHabits: Array<{
     title: 'Sáng vẫn mệt',
   },
   {
-    body: 'Chưa nhìn ra nhịp rõ ràng.',
+    body: 'Mình chưa rõ thói quen ngủ của mình.',
     id: 'not_sure',
     title: 'Chưa chắc',
   },

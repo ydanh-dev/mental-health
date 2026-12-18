@@ -1,8 +1,10 @@
+import { buildMoodLevel } from './mood_history_content';
+
 export const todayContent = {
   breathe: 'Thở cùng mình một phút',
-  checkin: 'Kể mình nghe hôm nay',
-  checkinAgain: 'Kể mình nghe lại',
-  empty: 'Mình chưa có gì để nhìn lại. Chỉ cần một phút kể mình nghe là đủ để bắt đầu.',
+  checkin: 'Đánh giá hai tuần qua',
+  checkinAgain: 'Đánh giá lại',
+  empty: 'Hai tuần qua bạn cảm thấy thế nào?',
   greeting: (hour: number, name?: string) => {
     const who = name ? `, ${name}` : '';
 
@@ -21,25 +23,15 @@ export const todayContent = {
     return hour < 18 ? `Chào buổi chiều${who}` : `Chào buổi tối${who}`;
   },
   settings: 'Mở cài đặt',
-  sun: (who5Pct: number) =>
-    who5Pct >= 72
-      ? 'Hôm nay trong bạn có chút ánh sáng.'
-      : who5Pct >= 50
-        ? 'Hôm nay có chỗ nhẹ, có chỗ còn nặng.'
-        : 'Hôm nay có vẻ nặng. Mình ở đây cùng bạn.',
+  sun: (who5Pct: number) => `Lần đánh giá gần nhất: ${buildMoodLevel(who5Pct).toLowerCase()}.`,
 } as const;
 
 export const reviewContent = {
-  empty: 'Chưa có lần nhìn lại nào. Sau lần kể đầu tiên, các ngày của bạn sẽ hiện ở đây.',
-  legend: 'Xanh dịu là ngày còn nặng, màu ấm là ngày nhẹ hơn.',
-  monthCount: (count: number) => (count > 0 ? `Mình gặp bạn ${count} ngày` : 'Tháng này mình chưa gặp nhau'),
+  empty: 'Kết quả sẽ hiện ở đây sau lần đánh giá đầu tiên.',
+  legend: 'Mỗi màu thể hiện kết quả của hai tuần tính đến ngày đánh giá. Màu càng ấm, tinh thần càng tốt.',
+  monthCount: (count: number) => (count > 0 ? `Đã đánh giá ${count} ngày` : 'Chưa có kết quả tháng này'),
   monthEmpty: 'Tháng này chưa có ngày nào được ghi lại.',
-  moodLabel: (who5Pct: number) =>
-    who5Pct >= 72
-      ? 'Trong bạn có chút ánh sáng'
-      : who5Pct >= 50
-        ? 'Có chỗ nhẹ, có chỗ còn nặng'
-        : 'Ngày đó hơi nặng một chút',
+  moodLabel: buildMoodLevel,
   nextMonth: 'Tháng sau',
   prevMonth: 'Tháng trước',
   recent: 'Gần đây',
