@@ -12,7 +12,7 @@ import {
   type ChatConversation,
 } from '../services/chat_store';
 import type { OnboardingProfile } from '../types/onboarding';
-import { containsCrisisLanguage } from '../utils/crisis_detection';
+import { containsCrisisLanguage, containsThirdPartyCrisisLanguage } from '../utils/crisis_detection';
 import type { ScoreResult } from './use_scoring';
 
 type UseChatInput = {
@@ -67,7 +67,11 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
   // Lời chào đầu chỉ hiển thị (không lưu, không gửi cho AI) nên luôn đặt trước các tin đã lưu.
   const messages: AIChatMessage[] =
     active && active.messages.length > 0 ? [...initialMessages, ...active.messages] : initialMessages;
-  const hasCrisis = messages.some((message) => containsCrisisLanguage(message.content));
+  const hasCrisis = messages.some(
+    (message) =>
+      message.role === 'user' &&
+      (containsCrisisLanguage(message.content) || containsThirdPartyCrisisLanguage(message.content)),
+  );
 
   const patch = useCallback((id: string, next: AIChatMessage[], title?: string) => {
     setConversations((current) =>
