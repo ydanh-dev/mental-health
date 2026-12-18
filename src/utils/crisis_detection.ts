@@ -4,7 +4,8 @@ const stripDiacritics = (text: string) =>
 // Khớp trên văn bản đã bỏ dấu: gõ có dấu hay không dấu đều bắt được.
 const plainPatterns = [
   /muon\s+chet/,
-  /khong\s+(con\s+)?muon\s+(song|tinh\s+day|thuc\s+day)/,
+  /khong\s+(con\s+)?muon\s+(?:tiep\s+tuc\s+)?(song|tinh\s+day|thuc\s+day)/,
+  /(?:muon|dang\s+muon|tim\s+cach)\s+(?:duoc\s+)?tu\s+giai\s+thoat/,
   /ket\s+thuc\s+(cuoc\s+doi|moi\s+thu|tat\s+ca)/,
   /tu\s+sat/,
   /(lam\s+dau|tu\s+lam\s+hai|tu\s+lam\s+ton\s+thuong)\s+(ban\s+than|minh)/,
@@ -16,7 +17,7 @@ const plainPatterns = [
   /toi\s+se\s+chet/,
   /chet\s+cho\s+xong/,
   /bien\s+mat\s+khoi\s+(the\s+gioi|cuoc\s+song)/,
-  /(?:muon|chac\s+minh|minh\s+muon)\s+bien\s+mat\s+luon/,
+  /(?:muon|(?:chac|minh|toi|to|anh|em|chi)\s+(?:se\s+)?)(?:minh\s+|toi\s+|to\s+|anh\s+|em\s+|chi\s+)?(?:se\s+)?bien\s+mat\s+luon/,
   /song\s+de\s+lam\s+gi/,
   /khong\s+con\s+muon\s+ton\s+tai/,
   /i\s+want\s+to\s+die/,
