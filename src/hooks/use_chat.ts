@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildInitialAIChatMessages } from '../data/ai_chat_content';
+import type { CrisisCardVariant } from '../data/crisis_contacts';
 import { requestAIChat, type AIChatMessage } from '../services/ai_chat';
 import {
   createConversation,
@@ -12,7 +13,12 @@ import {
   type ChatConversation,
 } from '../services/chat_store';
 import type { OnboardingProfile } from '../types/onboarding';
-import { containsCrisisLanguage, containsThirdPartyCrisisLanguage } from '../utils/crisis_detection';
+import {
+  containsAbuseOrThreatLanguage,
+  containsCrisisLanguage,
+  containsHarmToOthersLanguage,
+  containsThirdPartyCrisisLanguage,
+} from '../utils/crisis_detection';
 import type { ScoreResult } from './use_scoring';
 
 type UseChatInput = {
@@ -67,11 +73,17 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
   // Lời chào đầu chỉ hiển thị (không lưu, không gửi cho AI) nên luôn đặt trước các tin đã lưu.
   const messages: AIChatMessage[] =
     active && active.messages.length > 0 ? [...initialMessages, ...active.messages] : initialMessages;
-  const hasCrisis = messages.some(
-    (message) =>
-      message.role === 'user' &&
-      (containsCrisisLanguage(message.content) || containsThirdPartyCrisisLanguage(message.content)),
-  );
+  const userMessages = messages.filter((message) => message.role === 'user');
+  const safetyKind: CrisisCardVariant | null = userMessages.some((message) => containsCrisisLanguage(message.content))
+    ? 'crisis'
+    : userMessages.some((message) => containsHarmToOthersLanguage(message.content))
+      ? 'harm_others'
+      : userMessages.some((message) => containsThirdPartyCrisisLanguage(message.content))
+        ? 'third_party_crisis'
+        : userMessages.some((message) => containsAbuseOrThreatLanguage(message.content))
+          ? 'abuse'
+          : null;
+  const hasCrisis = safetyKind !== null;
 
   const patch = useCallback((id: string, next: AIChatMessage[], title?: string) => {
     setConversations((current) =>
@@ -165,6 +177,7 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
     conversations,
     error: error ?? historyError,
     hasCrisis,
+    safetyKind,
     historyError,
     isLoading,
     isSending,
