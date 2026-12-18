@@ -295,7 +295,7 @@ export function ChatScreen({ displayName, profile, scores }: ChatScreenProps) {
               </View>
             </Animated.View>
           ) : null}
-          {chat.hasCrisis ? <CrisisCard /> : null}
+          {chat.safetyKind ? <CrisisCard variant={chat.safetyKind} /> : null}
         </ScrollView>
 
         {chat.error ? (

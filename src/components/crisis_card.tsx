@@ -1,12 +1,17 @@
 import { Linking, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from './app_button';
-import { crisisContacts } from '../data/crisis_contacts';
+import { crisisCardContent, type CrisisCardVariant } from '../data/crisis_contacts';
 import { radii, space, type, useTheme } from '../styles/design_tokens';
 
-// Thẻ hỗ trợ khẩn cấp gọn: chỉ hiện khi app phát hiện dấu hiệu nguy cơ. Không tự đóng, không bị animation che.
-export function CrisisCard() {
+type CrisisCardProps = {
+  variant?: CrisisCardVariant;
+};
+
+// Thẻ hỗ trợ khẩn cấp gọn theo ngữ cảnh Việt Nam: chỉ hiện khi app phát hiện dấu hiệu nguy cơ. Không tự đóng, không bị animation che.
+export function CrisisCard({ variant = 'crisis' }: CrisisCardProps) {
   const { colors } = useTheme();
+  const { contacts, message } = crisisCardContent[variant];
 
   return (
     <View
@@ -14,14 +19,12 @@ export function CrisisCard() {
       accessibilityRole="alert"
       style={[styles.card, { backgroundColor: colors.careSoft, borderColor: colors.care }]}
     >
-      <Text style={[type.callout, { color: colors.ink }]}>
-        Nếu bạn đang nghĩ đến chuyện làm đau mình, hãy gọi người thật ngay. Các số này của bên khác, không phải của Solen.
-      </Text>
+      <Text style={[type.callout, { color: colors.ink }]}>{message}</Text>
       <View style={styles.actions}>
-        {crisisContacts.map((contact) => (
+        {contacts.map((contact) => (
           <View key={contact.tel} style={styles.action}>
             <AppButton
-              label={contact.label.replace('Gọi ', '').replace('Cấp cứu ', 'Cấp cứu ')}
+              label={contact.label}
               onPress={() => Linking.openURL(`tel:${contact.tel}`).catch(() => undefined)}
               size="small"
               variant={contact.primary ? 'primary' : 'secondary'}
@@ -34,7 +37,7 @@ export function CrisisCard() {
 }
 
 const styles = StyleSheet.create({
-  action: { flex: 1 },
-  actions: { flexDirection: 'row', gap: space.xs },
+  action: { flexGrow: 1, minWidth: 132 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   card: { borderRadius: radii.card, borderWidth: 1, gap: space.sm, padding: space.sm + 2 },
 });

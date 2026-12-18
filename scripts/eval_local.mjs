@@ -1,5 +1,5 @@
 // Chạy bộ kịch bản cảm xúc trực tiếp qua LM Studio local (không chạm eval_chat.mjs).
-// Dùng: npx tsx scripts/eval_local.mjs [--model gemma-3-12b-it] [--only id1,id2] [--out local_eval.json]
+// Dùng: npx tsx scripts/eval_local.mjs [--model solen-gemma3-12b-mlx] [--only id1,id2] [--out local_eval.json]
 import { readFileSync, writeFileSync } from 'node:fs';
 
 import { buildChatTurn, cleanReply, finishChatReply } from '../src/services/chat_prompt.ts';
@@ -11,7 +11,7 @@ const getArg = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : n
 const outPath = getArg('--out');
 const only = getArg('--only')?.split(',') ?? null;
 const endpoint = process.env.LOCAL_AI_ENDPOINT ?? 'http://127.0.0.1:1234/v1/chat/completions';
-const model = getArg('--model') ?? process.env.LOCAL_AI_MODEL ?? 'gemma-3-12b-it';
+const model = getArg('--model') ?? process.env.LOCAL_AI_MODEL ?? 'solen-gemma3-12b-mlx';
 
 const scenarios = JSON.parse(readFileSync(new URL('./chat_scenarios.json', import.meta.url), 'utf8')).filter(
   (item) => !only || only.includes(item.id),

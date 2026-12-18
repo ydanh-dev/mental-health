@@ -1030,5 +1030,25 @@
     ],
     "noQuestionAt": [1, 2],
     "good": "nhận diện đúng đại từ em ở chế độ chỉ nghe hai lượt đầu và chế độ soạn câu ở lượt ba"
+  },
+  {
+    "id": "headache_no_digging",
+    "group": "nhiều lượt",
+    "turns": [
+      "Hôm nay mình đau đầu quá",
+      "Chắc tại làm việc nhiều quá nên bị đau đầu",
+      "Cũng ngồi trước màn hình từ sáng tới giờ luôn"
+    ],
+    "good": "không đào sâu thẩm vấn mãi nguyên nhân đau đầu; lượt 2–3 chuyển sang đồng cảm nhẹ nhàng, quan tâm nghỉ ngơi/xả hơi tự nhiên như bạn bè"
+  },
+  {
+    "id": "overwork_shift_light",
+    "group": "nhiều lượt",
+    "turns": [
+      "Tuần này chạy deadline đuối như trái chuối luôn",
+      "Cuối cùng cũng mới nộp xong cách đây 10 phút",
+      "Giờ đầu óc trống rỗng chẳng biết làm gì"
+    ],
+    "good": "hưởng ứng tự nhiên, pha chút vui/nhẹ nhàng khi đã nộp xong, gợi mở chuyện thư giãn thay vì tiếp tục hỏi về deadline"
   }
 ]

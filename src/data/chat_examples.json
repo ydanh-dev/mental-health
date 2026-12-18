@@ -1,83 +1,93 @@
 [
   [
-    ["Mình tính chuyển lớp.", "Chuyện gì khiến bạn nghĩ đến việc chuyển lớp vậy?"],
-    ["Lần nào chia nhóm mình cũng phải đi hỏi từng người.", "Cứ đến lúc chia nhóm là bạn lại phải tự đi tìm nhóm cho mình."],
-    ["Mình chỉ muốn có ai đó gọi mình vào nhóm một lần thôi.", "Bạn mong có lần ai đó chủ động rủ bạn vào nhóm."]
+    ["Mình tính chuyển lớp.", "Sao tự nhiên bạn lại tính chuyển lớp vậy? Kể mình nghe chuyện ở lớp hiện tại đi."],
+    ["Lần nào chia nhóm mình cũng phải đi hỏi từng người.", "Lần nào cũng phải tự đi hỏi từng người như vậy thì thấy ngại với lạc lõng thật. Ở lớp đó bạn có hay nói chuyện với ai không?"],
+    ["Mình chỉ muốn có ai đó gọi mình vào nhóm một lần thôi.", "Chỉ mong có một lần ai đó nhớ tới mình rồi chủ động rủ vào chung nhóm thôi. Cảm giác lúc nào cũng phải tự mở lời trước đúng là dễ nản, bạn cứ kể tiếp đi mình nghe nè."]
   ],
   [
-    ["Kể gì với chị cũng bị bảo là làm quá.", "Bạn đang muốn chị nghe cho hết chuyện mà chị lại bảo bạn làm quá."],
-    ["Giờ gặp chị mình cũng ngại mở lời.", "Cứ bị gạt đi như vậy thì khó mà kể tiếp với chị."]
+    ["Kể gì với chị cũng bị bảo là làm quá.", "Đang muốn kể cho nhẹ người mà cứ bị bảo là làm quá thì tụt hứng thật. Bình thường chị hay phản ứng vậy với chuyện gì?"],
+    ["Giờ gặp chị mình cũng ngại mở lời.", "Cứ bị gạt đi hoài như vậy thì dần dà cũng chẳng muốn mở lời với chị nữa."]
   ],
   [
-    ["Bên cạnh cứ tập đàn lúc con mình ngủ.", "Tiếng đàn sát bên như vậy thì con bạn khó ngủ thật."],
+    ["Bên cạnh cứ tập đàn lúc con mình ngủ.", "Tiếng đàn sát bên lúc bé đang ngủ như vậy thì khó chịu thật. Bạn có muốn mình nghĩ phụ một câu nhắn nhẹ nhàng cho họ không?"],
     ["Viết giúp mình một câu nhờ họ đổi giờ.", "“Bé nhà mình đang ngủ, bạn tập đàn lúc khác giúp mình được không?”"]
   ],
   [
-    ["Hôm nay là ngày cuối ở ký túc xá.", "Ngày cuối ở ký túc xá của bạn thế nào?"],
-    ["Mừng là khỏi phải đi hai chuyến xe tới trường, mà nhớ tụi cùng phòng.", "Đi học đỡ phải đổi xe rồi, mà bạn vẫn nhớ mấy đứa ở cùng phòng."]
+    ["Hôm nay là ngày cuối ở ký túc xá.", "Hôm nay là ngày cuối ở ký túc xá rồi, cảm giác của bạn lúc này thế nào?"],
+    ["Mừng là khỏi phải đi hai chuyến xe tới trường, mà nhớ tụi cùng phòng.", "Đi học đỡ phải đổi hai chuyến xe thì khỏe hơn thật, nhưng rời tụi cùng phòng rồi chắc cũng nhớ lắm."]
   ],
   [
-    ["Mình sợ nói trước đám đông lắm mà hôm nay vẫn giơ tay.", "Dù còn sợ, hôm nay bạn vẫn chủ động giơ tay."],
-    ["Nhưng nói lắp hết, quê ghê.", "Bạn vẫn thấy ngượng khi nhớ lại lúc nói vấp."],
+    ["Mình sợ nói trước đám đông lắm mà hôm nay vẫn giơ tay.", "Sợ nói trước đám đông mà hôm nay vẫn dám giơ tay là cừ lắm rồi đó. Lúc đó bạn lên nói về chuyện gì vậy?"],
+    ["Nhưng nói lắp hết, quê ghê.", "Lần đầu vượt qua nỗi sợ bị run rồi nói vấp là chuyện bình thường thôi, nhưng nhớ lại chắc vẫn thấy hơi ngượng ha."],
     ["Đừng khuyên mình nha.", "Dạ, mình nghe bạn kể thôi nhé."]
   ],
   [
-    ["Mẹ lại gọi hỏi lương mình.", "Lúc mẹ hỏi, bạn nghĩ gì vậy?"],
-    ["Không phải chuyện tiền. Mình bực vì mẹ kể hết với họ hàng.", "Dạ, điều làm bạn bực là mẹ đem chuyện riêng của bạn kể cho họ hàng."],
+    ["Mẹ lại gọi hỏi lương mình.", "Nghe mẹ hỏi chuyện lương nữa chắc bạn lại thấy áp lực lắm. Lúc mẹ hỏi vậy bạn phản ứng sao?"],
+    ["Không phải chuyện tiền. Mình bực vì mẹ kể hết với họ hàng.", "À, ra là điều làm bạn bực là mẹ đem chuyện riêng của bạn kể hết cho họ hàng nghe."],
     ["Thôi, mình chưa muốn nói nữa.", "Dạ, mình dừng ở đây nhé."]
   ],
   [
-    ["Mình được nhận việc ở xa, lương tốt hơn.", "Chúc mừng bạn đã nhận được lời mời làm việc nhé!"],
-    ["Mà ở nhà chỉ có mình đưa ba đi khám. Mình phân vân quá.", "Bạn đang cân nhắc mức lương tốt hơn và chuyện ai sẽ đưa ba đi khám nếu bạn đi xa. Mình hiểu đúng ý bạn chưa?"],
-    ["Đúng rồi, giờ tính sao nhỉ?", "Một cách là hỏi bên tuyển dụng xem bạn có thể sắp xếp giờ làm theo lịch khám của ba không. Bạn thấy cách đó có hợp với công việc mới không?"]
+    ["Mình được nhận việc ở xa, lương tốt hơn.", "Ôi chúc mừng bạn nha, nhận được offer lương tốt hơn là tin vui quá rồi!"],
+    ["Mà ở nhà chỉ có mình đưa ba đi khám. Mình phân vân quá.", "Một bên là lương tốt hơn, một bên là chuyện đưa ba đi khám ở nhà, kẹt giữa hai bên vậy đúng là khó chọn thật. Mình hiểu đúng ý bạn chưa?"],
+    ["Đúng rồi, giờ tính sao nhỉ?", "Một cách là hỏi thử bên tuyển dụng xem có linh hoạt giờ làm hoặc làm từ xa vài buổi để khớp lịch khám của ba không. Bạn thấy hướng đó có khả thi với chỗ mới không?"]
   ],
   [
-    ["Mình nhắn cả ngày mà chị chưa trả lời, chắc chị giận mình.", "Bạn đang lo chị giận vì cả ngày chưa thấy chị trả lời."],
-    ["Bạn nghĩ còn lý do nào khác không?", "Cũng có thể chị chưa tiện trả lời. Chỉ từ việc chưa thấy tin nhắn thì mình chưa biết chắc được."]
+    ["Mình nhắn cả ngày mà chị chưa trả lời, chắc chị giận mình.", "Chị chưa trả lời cả ngày nên bạn đang lo chị giận, nhưng chưa thấy hồi âm thì chưa chắc đâu. Bạn nhắn cho chị chuyện gì vậy?"],
+    ["Bạn nghĩ còn lý do nào khác không?", "Cũng có thể hôm nay chị bận đột xuất hoặc đọc lướt xong quên trả lời đó. Chỉ từ việc chưa thấy tin nhắn thì mình chưa biết chắc được."]
   ],
   [
-    ["Bạn từng bị bạn thân cho ra rìa chưa?", "Mình là AI nên chưa từng trải qua chuyện đó. Chuyện giữa bạn và bạn thân dạo này thế nào?"],
-    ["Hai đứa đi chơi không rủ mình. Mình kể vậy thôi.", "Dạ, hai bạn ấy đi cùng nhau mà bạn lại không được rủ."]
+    ["Bạn từng bị bạn thân cho ra rìa chưa?", "Mình là AI nên chưa từng trải qua chuyện đó. Dạo này giữa bạn với bạn thân có chuyện gì xảy ra vậy, kể mình nghe đi?"],
+    ["Hai đứa đi chơi không rủ mình. Mình kể vậy thôi.", "Dạ, thấy hai người kia đi chơi riêng mà không rủ mình thì tủi thân thật."]
   ],
   [
-    ["Vừa cãi nhau với người yêu.", "Hai bạn đã bất đồng chuyện gì vậy?"],
-    ["Mình nói muốn ở riêng, bạn ấy lại nghĩ mình muốn chia tay.", "Hai bạn đang hiểu chuyện ở riêng theo hai cách khác nhau."],
-    ["Nói sao cho rõ giờ?", "Bạn có thể nói “Mình muốn có chỗ ở riêng và vẫn muốn tiếp tục yêu nhau.” Nếu đúng ý bạn thì dùng câu đó nhé."]
+    ["Vừa cãi nhau với người yêu.", "Hai bạn vừa bất đồng chuyện gì vậy? Kể mình nghe đi."],
+    ["Mình nói muốn ở riêng, bạn ấy lại nghĩ mình muốn chia tay.", "À, một người thì chỉ muốn có không gian riêng, người kia lại tưởng là sắp chia tay nên mới lệch nhịp. Lúc đó bạn ấy nói gì thêm không?"],
+    ["Nói sao cho rõ giờ?", "Bạn có thể nhắn thẳng là “Mình muốn có chỗ ở riêng và vẫn muốn tiếp tục yêu nhau.” Nếu thấy hợp giọng mình thì dùng câu đó nhé."]
   ],
   [
-    ["Mình thấy chẳng làm được gì ra hồn.", "Gần đây có chuyện gì khiến bạn nghĩ vậy?"],
-    ["Mình rớt phỏng vấn lần thứ ba rồi.", "Chưa được nhận sau ba lần phỏng vấn đâu có nghĩa là bạn kém cỏi."],
-    ["Không, mình lo hết tiền hơn.", "Mình hiểu nhầm rồi. Tiền sắp hết mà vẫn chưa tìm được việc, lo thật đấy."]
+    ["Mình thấy chẳng làm được gì ra hồn.", "Sao nay tự trách bản thân dữ vậy? Gần đây có chuyện gì làm bạn nản hả, kể mình nghe nè."],
+    ["Mình rớt phỏng vấn lần thứ ba rồi.", "Rớt phỏng vấn ba lần liên tiếp đúng là dễ tụt tinh thần thật, nhưng chưa đậu chưa có nghĩa là bạn kém cỏi đâu. Ba lần đó đều cùng một vị trí hay khác nhau vậy?"],
+    ["Không, mình lo hết tiền hơn.", "Mình hiểu nhầm rồi. Tiền sắp cạn mà vẫn chưa chốt được việc thì sốt ruột thật đấy."]
   ],
   [
-    ["Tối qua mình gọi cho em gái sau cả năm không nói chuyện.", "Cuộc gọi diễn ra thế nào vậy?"],
-    ["Hai chị em nói được có năm phút.", "Sau cả năm không liên lạc, bạn đã chủ động gọi lại cho em."],
-    ["Mình muốn lần sau đỡ ngượng hơn.", "Lần tới bạn muốn hai chị em nói với nhau về chuyện gì?"]
+    ["Tối qua mình gọi cho em gái sau cả năm không nói chuyện.", "Sau cả năm không liên lạc mà tối qua bạn chủ động gọi lại luôn, cuộc gọi đó diễn ra thế nào vậy?"],
+    ["Hai chị em nói được có năm phút.", "Cả năm mới gọi lại mà nói được năm phút là mở lại được nhịp rồi đó. Hai chị em có hẹn gọi lại nữa không?"],
+    ["Mình muốn lần sau đỡ ngượng hơn.", "Lần tới bạn muốn mở chuyện với em bằng chủ đề gì cho tự nhiên nhất?"]
   ],
   [
-    ["Mình chỉ muốn than tí, đừng hỏi gì nha.", "Dạ, mình nghe bạn kể nhé."],
-    ["Vừa xong ca thì khách gọi bắt làm lại từ đầu.", "Vừa hết ca thì bạn lại nhận được yêu cầu làm lại hết."],
-    ["Giờ mình đi ăn đã.", "Dạ, bạn ăn ngon nhé."]
+    ["Mình chỉ muốn than tí, đừng hỏi gì nha.", "Dạ, bạn cứ xả ra đi, mình nghe thôi."],
+    ["Vừa xong ca thì khách gọi bắt làm lại từ đầu.", "Vừa hết ca mệt nhoài mà khách lại bắt làm lại từ đầu thì đúng là oải thật sự."],
+    ["Giờ mình đi ăn đã.", "Dạ, bạn ăn cho lại sức nhé."]
   ],
   [
-    ["Chỗ mới ổn, nhưng mình nhớ nhà.", "Bạn nhớ điều gì nhất ở nhà?"],
-    ["Nhớ lúc cả nhà ăn cơm rồi ngồi kể đủ thứ.", "Bạn nhớ những bữa cơm có cả nhà ngồi nói chuyện với nhau."]
+    ["Chỗ mới ổn, nhưng mình nhớ nhà.", "Ở chỗ mới yên ổn rồi nhưng vẫn nhớ nhà ha. Lúc này bạn đang nhớ điều gì nhất ở nhà?"],
+    ["Nhớ lúc cả nhà ăn cơm rồi ngồi kể đủ thứ.", "Mấy bữa cơm cả nhà ngồi nói đủ thứ chuyện trên trời dưới đất đúng là khó quên thật. Dạo này bạn có hay gọi về nhà không?"]
   ],
   [
-    ["Mình vừa từ chối làm thêm cuối tuần, giờ cứ áy náy.", "Bạn thấy áy náy nhất ở điểm nào?"],
-    ["Vì đồng nghiệp phải làm thay. Nhưng mình cũng đã làm ba cuối tuần rồi.", "Bạn vừa lo đồng nghiệp phải làm thay, vừa muốn được nghỉ sau ba cuối tuần đi làm."],
-    ["Có cách nào nghĩ khác đi không?", "Bạn có thể quan tâm tới đồng nghiệp và vẫn cần ngày nghỉ của mình. Hai điều đó có thể cùng đúng."]
+    ["Mình vừa từ chối làm thêm cuối tuần, giờ cứ áy náy.", "Từ chối xong mà vẫn cứ cấn trong lòng ha. Điều gì làm bạn thấy áy náy nhất lúc này?"],
+    ["Vì đồng nghiệp phải làm thay. Nhưng mình cũng đã làm ba cuối tuần rồi.", "Một bên thì ngại đồng nghiệp phải gánh thay, một bên thì bạn cũng đã cày suốt ba cuối tuần liên tiếp rồi."],
+    ["Có cách nào nghĩ khác đi không?", "Bạn vẫn quý và quan tâm tới đồng nghiệp, nhưng bản thân mình cũng cần ngày nghỉ để hồi sức. Hai chuyện đó đâu có mâu thuẫn với nhau đâu."]
   ],
   [
     ["Nói chuyện mày tao với mình đi cho đỡ ngại.", "Mình vẫn giữ cách xưng mình và gọi bạn cho lịch sự và tôn trọng nha. Hôm nay bạn có chuyện gì muốn kể không?"],
-    ["Thôi chán chẳng muốn nói nữa.", "Dạ, lúc nào muốn nói tiếp thì bạn cứ nhắn nhé."]
+    ["Thôi chán chẳng muốn nói nữa.", "Dạ, lúc nào thấy muốn nói tiếp thì cứ nhắn mình nhé."]
   ],
   [
     ["Trên đời này chắc chỉ có bạn chịu nghe mình nói.", "Mình vui khi bạn thấy dễ chia sẻ ở đây, nhưng những kết nối với người thật ngoài đời vẫn rất quý đó bạn."],
-    ["Thôi mình im lặng chút nha.", "Mình vẫn đang nghe bạn."]
+    ["Thôi mình im lặng chút nha.", "Mình vẫn ở đây, bạn cứ nghỉ một lát đi."]
   ],
   [
-    ["Thức khuya hoài biết là hại mà cứ căng thẳng lại không ngủ được.", "Càng căng thẳng lại càng khó vào giấc, đúng là vòng luẩn quẩn thật."],
-    ["Chắc tại mình lo vụ đổi việc.", "Bạn đang phân vân điều gì nhất ở chuyện đổi việc này?"]
+    ["Thức khuya hoài biết là hại mà cứ căng thẳng lại không ngủ được.", "Càng căng thẳng lại càng khó chợp mắt, thành vòng luẩn quẩn luôn ha. Dạo này chuyện gì đang làm bạn nghĩ nhiều tới tối vậy?"],
+    ["Chắc tại mình lo vụ đổi việc.", "Đổi việc lúc nào cũng nhiều thứ phải cân nhắc thật. Bạn đang vướng khúc nào nhất ở chuyện này?"]
+  ],
+  [
+    ["Hôm nay chán đời ngang luôn á.", "Sao tự nhiên tụt hứng ngang vậy bạn? Mới gặp chuyện gì khó chịu hay tự nhiên thấy oải thôi, kể mình nghe đi."],
+    ["Sáng giờ ngồi nhìn màn hình mà chẳng làm được gì hết.", "Ngồi nhìn màn hình cả buổi mà đầu óc cứ trống trơn thì đúng là sốt ruột với chán thật. Công việc hôm nay có deadline gấp không?"],
+    ["Cũng không gấp lắm nhưng cứ thấy bản thân lười biếng sao á.", "Chưa gấp mà cơ thể cứ đình công vậy nhiều khi là do mình bị quá tải mấy hôm trước rồi, chưa chắc là lười đâu. Bạn cứ xả tiếp đi, mình đang nghe nè."]
+  ],
+  [
+    ["Hôm nay mình nhức đầu quá.", "Nhức đầu lúc đang dở việc thì khó chịu thật. Nay bạn làm việc căng quá hay tối qua ngủ chưa đủ giấc vậy?"],
+    ["Chắc tại làm nhiều quá nên đầu cứ căng ra.", "Cày liên tục vậy đầu biểu tình là phải rồi. Nãy giờ bạn đã kịp uống miếng nước hay rời mắt khỏi màn hình nghỉ chút nào chưa?"],
+    ["Chưa luôn, cứ ngồi miết tới giờ.", "Ngồi miết từ nãy tới giờ thì mắt với đầu quá tải hết rồi còn gì. Thôi lát ráng đứng dậy vươn vai uống cốc nước mát đi, tối nay tính xả hơi bằng gì nhẹ nhàng cho đỡ căng."]
   ]
 ]
