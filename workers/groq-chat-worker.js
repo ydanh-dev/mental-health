@@ -24,13 +24,30 @@ export default {
     }
 
     const body = await request.json();
-    const upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const useLocal = Boolean(env.LOCAL_AI_URL);
+    const localEndpoint = useLocal
+      ? (env.LOCAL_AI_URL.endsWith('/chat/completions')
+          ? env.LOCAL_AI_URL
+          : `${env.LOCAL_AI_URL.replace(/\/$/, '')}/v1/chat/completions`)
+      : 'https://api.groq.com/openai/v1/chat/completions';
+    const { reasoning_effort: _ignored, ...restBody } = body;
+    const payload = useLocal
+      ? {
+          ...restBody,
+          model: env.LOCAL_AI_MODEL || 'solen-gemma3-12b-mlx',
+          max_tokens: Math.min(body.max_tokens ?? 512, MAX_TOKENS),
+        }
+      : { ...body, max_tokens: Math.min(body.max_tokens ?? 512, MAX_TOKENS) };
+
+    const upstream = await fetch(localEndpoint, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.GROQ_API_KEY}`,
         'Content-Type': 'application/json',
+        ...(useLocal
+          ? { 'X-Pinggy-No-Screen': 'true' }
+          : { Authorization: `Bearer ${env.GROQ_API_KEY}` }),
       },
-      body: JSON.stringify({ ...body, max_tokens: Math.min(body.max_tokens ?? 512, MAX_TOKENS) }),
+      body: JSON.stringify(payload),
     });
 
     return new Response(upstream.body, {
