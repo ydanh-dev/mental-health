@@ -90,13 +90,17 @@ export async function sendMessage(
   displayName?: string,
 ): Promise<string> {
   const { systemPrompt, isSafetyMode, avoidFollowUp, listenOnly } = buildChatTurn(messages, getTimeContext(), scores, onboardingProfile, displayName);
+  const slicedHistory = messages.slice(-12).map(({ content, role }) => ({
+    content: content.slice(0, 1200),
+    role,
+  }));
+  while (slicedHistory.length > 1 && slicedHistory[0].role !== 'user') {
+    slicedHistory.shift();
+  }
   const reply = await requestGroqChatCompletion({
     messages: [
       { content: systemPrompt, role: 'system' },
-      ...messages.slice(-12).map(({ content, role }) => ({
-        content: content.slice(0, 1200),
-        role,
-      })),
+      ...slicedHistory,
     ],
     responseFormat: 'text',
     temperature: isSafetyMode ? 0.3 : 0.5,
