@@ -20,7 +20,7 @@ const scenarios = JSON.parse(readFileSync(new URL('./chat_scenarios.json', impor
 async function complete(messages, crisis) {
   const response = await fetch(endpoint, {
     body: JSON.stringify({
-      max_tokens: 1024,
+      max_tokens: 320,
       messages,
       model,
       stop: ['<end_of_turn>'],

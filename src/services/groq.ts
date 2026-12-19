@@ -40,6 +40,8 @@ export async function requestGroqChatCompletion({
     : undefined;
 
   let response: Response;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
 
   try {
     response = await fetch(chatEndpoint, {
@@ -57,10 +59,13 @@ export async function requestGroqChatCompletion({
         ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
       },
       method: 'POST',
+      signal: controller.signal,
     });
   } catch {
-    // Mất mạng hoặc không tới được máy chủ: nói bằng lời thường, không hiện lỗi kỹ thuật.
+    // Mất mạng, hết thời gian chờ hoặc không tới được máy chủ: nói bằng lời thường, không hiện lỗi kỹ thuật.
     throw new Error('Mình chưa kết nối được. Bạn kiểm tra mạng rồi bấm "Thử lại" nhé.');
+  } finally {
+    clearTimeout(timer);
   }
 
   if (response.status === 429) {
@@ -88,8 +93,16 @@ export async function sendMessage(
   scores: ScoreResult | null | undefined,
   onboardingProfile?: OnboardingProfile | null,
   displayName?: string,
+  openingPrompt?: string,
 ): Promise<string> {
-  const { systemPrompt, isSafetyMode, avoidFollowUp, listenOnly } = buildChatTurn(messages, getTimeContext(), scores, onboardingProfile, displayName);
+  const { systemPrompt, isSafetyMode, avoidFollowUp, listenOnly } = buildChatTurn(
+    messages,
+    getTimeContext(),
+    scores,
+    onboardingProfile,
+    displayName,
+    openingPrompt,
+  );
   const slicedHistory = messages.slice(-12).map(({ content, role }) => ({
     content: content.slice(0, 1200),
     role,
@@ -98,6 +111,7 @@ export async function sendMessage(
     slicedHistory.shift();
   }
   const reply = await requestGroqChatCompletion({
+    maxTokens: 512,
     messages: [
       { content: systemPrompt, role: 'system' },
       ...slicedHistory,

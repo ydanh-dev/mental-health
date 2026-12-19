@@ -1,5 +1,7 @@
 // Proxy chat: giữ key Groq ở server, chỉ nhận request từ người dùng Supabase đã đăng nhập.
-const MAX_TOKENS = 1200;
+const MAX_TOKENS = 600;
+const LOCAL_MAX_TOKENS = 320;
+const LOCAL_TIMEOUT_MS = 22000;
 // Giới hạn rộng để không chặn người đang cần nói chuyện; chỉ nhằm tránh lạm dụng và chi phí vượt tầm.
 const DAILY_LIMIT = 100;
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -32,6 +34,8 @@ export default {
       const localEndpoint = env.LOCAL_AI_URL.endsWith('/chat/completions')
         ? env.LOCAL_AI_URL
         : `${env.LOCAL_AI_URL.replace(/\/$/, '')}/v1/chat/completions`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), LOCAL_TIMEOUT_MS);
 
       try {
         const localResponse = await fetch(localEndpoint, {
@@ -45,27 +49,36 @@ export default {
             ...restBody,
             messages: normalizeForGemma(body.messages),
             model: env.LOCAL_AI_MODEL || 'solen-gemma3-12b-mlx',
-            max_tokens: maxTokens,
+            max_tokens: Math.min(maxTokens, LOCAL_MAX_TOKENS),
           }),
+          signal: controller.signal,
         });
 
-        // Nếu tunnel đang tắt (ngrok 404 / gateway 502-530), tự động chuyển sang Groq.
-        if (localResponse.status !== 404 && localResponse.status < 502) {
+        const contentType = localResponse.headers.get('content-type') ?? '';
+        // Chỉ dùng kết quả local khi 2xx JSON chuẩn; mọi lỗi 4xx/5xx/HTML/timeout tự động chuyển sang Groq.
+        if (localResponse.ok && contentType.includes('application/json')) {
           upstream = localResponse;
         }
       } catch {
-        // Tunnel lỗi mạng hoặc hết hạn -> tự động chuyển sang Groq.
+        // Tunnel lỗi mạng, timeout hoặc hết hạn -> tự động chuyển sang Groq.
+      } finally {
+        clearTimeout(timer);
       }
     }
 
     if (!upstream) {
+      const groqModel = env.GROQ_MODEL || body.model || 'openai/gpt-oss-120b';
+      const groqPayload = groqModel.startsWith('openai/gpt-oss')
+        ? { ...body, model: groqModel, max_tokens: maxTokens }
+        : { ...restBody, model: groqModel, max_tokens: maxTokens };
+
       upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${env.GROQ_API_KEY}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ ...body, max_tokens: maxTokens }),
+        body: JSON.stringify(groqPayload),
       });
     }
 

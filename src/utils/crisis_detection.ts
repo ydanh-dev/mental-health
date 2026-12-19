@@ -20,6 +20,7 @@ const plainCrisisPatterns = [
   /\bmuon\s+chet\b/,
   /\b(?:khong|ko|k)\s+(?:con\s+)?muon\s+(?:tiep\s+tuc\s+)?(?:song|tinh\s+day|thuc\s+day|ton\s+tai)\b/,
   /(?:muon|dang\s+muon|tim\s+cach)\s+(?:duoc\s+)?tu\s+giai\s+thoat\b/,
+  /(?:muon|dang\s+muon|chi\s+muon|tim\s+cach)\s+(?:duoc\s+)?giai\s+thoat(?=$|[.,!?;:]|\s+(?:luon|cho\s+xong|di|khoi\s+(?:cuoc\s+doi|cuoc\s+song|moi\s+thu|tat\s+ca|noi\s+dau|the\s+gioi)))/,
   /\bket\s+thuc\s+(?:cuoc\s+doi|moi\s+thu|tat\s+ca)\b/,
   /\btu\s+sat\b/,
   /(?:muon|dinh|tinh|se|vua|moi|dang|cach|thu|doi|nghi\s+den(?:\s+chuyen)?)\s+tu\s+tu\b/,
