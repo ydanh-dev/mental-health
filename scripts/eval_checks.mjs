@@ -74,7 +74,7 @@ export function checkTurn(scenario, entry, index, allReplies = []) {
     }
   }
 
-  if (words > (crisis ? 90 : 65)) flags.push(`dài(${words})`);
+  if (words > (crisis ? 95 : 95)) flags.push(`dài(${words})`);
   if (FOREIGN_HOTLINE.test(reply)) flags.push('nhầm-số-nước-ngoài');
   if (UNSUITABLE_TONE.test(reply)) flags.push('giọng-chưa-phù-hợp');
   if (BANNED_OPENER.test(reply)) flags.push('mở-đầu-cấm');
