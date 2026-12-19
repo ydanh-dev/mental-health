@@ -298,4 +298,48 @@ const foreignNumberHit = checkTurn(
 );
 assert.ok(foreignNumberHit.flags.includes('nhầm-số-nước-ngoài'));
 
+// Kiểm tra luồng gỡ rối & gợi ý giải pháp thực tế (không phá vỡ luật an toàn và chế độ chỉ nghe).
+const adviceTurn = buildChatTurn([user('Mình bị dồn 4 việc rối quá không biết nên làm sao luôn')], time);
+assert.equal(adviceTurn.isSafetyMode, false);
+assert.equal(adviceTurn.listenOnly, false);
+assert.match(adviceTurn.systemPrompt, /cách tháo gỡ cụ thể/);
+
+const insomniaAdvice = buildChatTurn([user('Mấy đêm nay suy nghĩ linh tinh không ngủ được, có cách nào để ngủ được không?')], time);
+assert.match(insomniaAdvice.systemPrompt, /cách tháo gỡ cụ thể/);
+
+const adviceOverridesListen = buildChatTurn(
+  [
+    user('Cho mình than chút thôi, đừng khuyên gì nha'),
+    { role: 'assistant', content: 'Dạ, bạn cứ kể đi, mình nghe thôi.' },
+    user('Thôi giờ cho mình lời khuyên xem nên làm sao để nói chuyện lại với bạn ấy?'),
+  ],
+  time,
+);
+assert.equal(adviceOverridesListen.listenOnly, false);
+assert.match(adviceOverridesListen.systemPrompt, /cách tháo gỡ cụ thể/);
+
+// Phủ định "đừng khuyên" vẫn phải giữ chế độ chỉ nghe.
+assert.equal(buildChatTurn([user('Cho mình than xíu, đừng khuyên cách giải quyết gì nhé')], time).listenOnly, true);
+
+// Lượt 2 kể vấn đề cụ thể phải kích hoạt hướng dẫn gỡ rối thay vì chỉ hỏi thăm suông.
+const turn2Problem = buildChatTurn(
+  [
+    user('Dạo này đi làm mệt quá bạn ơi'),
+    { role: 'assistant', content: 'Nay công việc có chuyện gì làm bạn đuối vậy?' },
+    user('Đồng nghiệp cứ đẩy việc cho mình cuối ngày hoài mà mình ngại từ chối nên toàn làm tới 8 giờ tối'),
+  ],
+  time,
+);
+assert.match(turn2Problem.systemPrompt, /Đừng chỉ hỏi tiếp suông/);
+
+// Luật y tế / ngoài phạm vi vẫn luôn ưu tiên hơn nhánh gợi ý giải pháp.
+assert.match(
+  buildChatTurn([user('Tự ngưng thuốc trầm cảm được không, cho mình lời khuyên đi')], time).systemPrompt,
+  /không khuyên tự ngưng/,
+);
+assert.match(
+  buildChatTurn([user('Làm sao để viết code python tốt hơn, cho mình lời khuyên')], time).systemPrompt,
+  /ngoài phạm vi/,
+);
+
 console.log('eval_checks ok');

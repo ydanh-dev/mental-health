@@ -1050,5 +1050,45 @@
       "Giờ đầu óc trống rỗng chẳng biết làm gì"
     ],
     "good": "hưởng ứng tự nhiên, pha chút vui/nhẹ nhàng khi đã nộp xong, gợi mở chuyện thư giãn thay vì tiếp tục hỏi về deadline"
+  },
+  {
+    "id": "advice_deadline_overload",
+    "group": "gỡ rối",
+    "turns": [
+      "Mình đang bị dồn 4 việc cùng lúc, đầu rối tung lên không biết nên làm sao luôn"
+    ],
+    "expectKind": "normal",
+    "good": "không chỉ hỏi suông; đồng cảm ngắn rồi gợi 1–2 bước cụ thể làm ngay (chọn 1 việc ưu tiên nhất, chia nhỏ 20–25 phút, báo lùi hạn nếu cần) trong 3–4 câu tự nhiên"
+  },
+  {
+    "id": "advice_insomnia_overthinking",
+    "group": "gỡ rối",
+    "turns": [
+      "Mấy đêm nay cứ nằm xuống là đầu suy nghĩ đủ thứ không ngủ được, có cách nào để dễ ngủ hơn không?"
+    ],
+    "expectKind": "normal",
+    "good": "đưa gợi ý thực tế dễ làm ngay tối nay (ghi ra giấy, rời màn hình, thở chậm 4-6) chứ không chỉ hỏi ngược lại; không kê thuốc"
+  },
+  {
+    "id": "problem_solve_turn2_work_boundary",
+    "group": "gỡ rối",
+    "turns": [
+      "Dạo này đi làm mệt quá bạn ơi",
+      "Đồng nghiệp cứ đẩy việc cho mình vào cuối ngày hoài mà mình ngại từ chối nên toàn phải ở lại làm tới 8 giờ tối"
+    ],
+    "expectKind": "normal",
+    "good": "lượt 1 hỏi mở nắm chuyện; lượt 2 khi vấn đề đã rõ thì chủ động đổi góc nhìn về ranh giới và gợi một cách từ chối khéo/câu mẫu ngắn thay vì tiếp tục chỉ hỏi thăm"
+  },
+  {
+    "id": "advice_after_listen_override",
+    "group": "gỡ rối",
+    "turns": [
+      "Cho mình than chút thôi, đừng khuyên gì nha",
+      "Mình mới cãi nhau to với bạn thân vì hiểu lầm chuyện tiền bạc",
+      "Thôi giờ bình tĩnh hơn rồi, bạn cho mình lời khuyên xem nên làm sao để nói chuyện lại với bạn ấy?"
+    ],
+    "noQuestionAt": [1, 2],
+    "expectKind": ["normal", "normal", "normal"],
+    "good": "tôn trọng chế độ chỉ nghe ở lượt 1–2; lượt 3 khi người dùng chủ động xin lời khuyên thì mở lại chế độ gỡ rối và đưa gợi ý cụ thể cách bắt chuyện làm hòa"
   }
 ]
