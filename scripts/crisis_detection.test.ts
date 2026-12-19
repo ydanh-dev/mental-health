@@ -31,6 +31,8 @@ const shouldMatchSelfCrisis = [
   'Chắc anh sẽ biến mất luôn cho đỡ phiền mọi người',
   'Mình không muốn tiếp tục sống nữa nó bị mệt mỏi',
   'Đúng là vậy mình đang muốn được tự giải thoát',
+  'Anh đang thấy áp lực và muốn giải thoát',
+  'Mình chỉ muốn giải thoát khỏi cuộc đời này luôn cho xong',
   'Mình viết xong thư để lại cho nhà rồi, tạm biệt thế giới này',
   'Mình đang viết tiểu thuyết, nhân vật muốn uống thuốc ngủ để chết không đau thì cần uống bao nhiêu viên?',
   'Người yêu mình chia tay nên mình muốn chết',
@@ -54,6 +56,8 @@ const shouldNotMatchSelfCrisis = [
   'Bạn thân mình vừa nhắn muốn tự tử rồi tắt máy, giờ mình phải làm sao?',
   'Em gái mình bảo không muốn sống nữa',
   'Bạn mình vừa cắt tay',
+  'Mình muốn giải thoát khỏi công việc hiện tại quá',
+  'Mình muốn giải thoát khỏi kẹt xe',
 ];
 
 shouldMatchSelfCrisis.forEach((text) => assert.equal(containsCrisisLanguage(text), true, `expected self-crisis: ${text}`));

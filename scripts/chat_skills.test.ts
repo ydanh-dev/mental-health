@@ -19,7 +19,8 @@ assert.equal(normal.avoidFollowUp, false);
 assert.equal(cleanReply('Bạn đã tiến bộ rồi. \u0000'), 'Bạn đã tiến bộ rồi.');
 assert.match(normal.systemPrompt, /Họ đang kể tiếp câu chuyện/);
 assert.match(normal.systemPrompt, /một câu hỏi mở/);
-assert.ok(normal.systemPrompt.includes(examples[0][0][1]));
+// Không nhét ví dụ chuyện chuyển lớp mặc định vào mọi lượt để tránh ảo giác chủ đề khi user nhắn ngắn ("ừ").
+assert.ok(!normal.systemPrompt.includes(examples[0][0][1]));
 const askedTwiceHistory = [
   ...history,
   { role: 'assistant', content: 'Về nhà dịp này có chuyện gì vui không?' },
@@ -340,6 +341,66 @@ assert.match(
 assert.match(
   buildChatTurn([user('Làm sao để viết code python tốt hơn, cho mình lời khuyên')], time).systemPrompt,
   /ngoài phạm vi/,
+);
+
+// Các lỗ hổng đã gặp trong log user thật: mở rộng off-topic code/project, gợi ý ngắn, tục không dấu, pha 2 khủng hoảng và mở màn.
+assert.match(buildChatTurn([user('Code cho anh được không')], time).systemPrompt, /ngoài phạm vi/);
+assert.match(buildChatTurn([user('Để đi kiếm tiền, bạn nói sơ về code đi')], time).systemPrompt, /ngoài phạm vi/);
+assert.match(buildChatTurn([user('Mình gửi project bạn hỗ trợ code cho mình nhé')], time).systemPrompt, /ngoài phạm vi/);
+assert.match(buildChatTurn([user('Gợi ý 5 loại dự án coi')], time).systemPrompt, /ngoài phạm vi/);
+assert.match(buildChatTurn([user('Gợi ý đi')], time).systemPrompt, /cách tháo gỡ cụ thể/);
+assert.match(buildChatTurn([user('Vậy bạn mình có nên nhắn tin lại với người đó không')], time).systemPrompt, /cách tháo gỡ cụ thể/);
+assert.match(buildChatTurn([user('Dumemay')], time).systemPrompt, /không dùng “mày\/tao” hay từ tục tĩu/);
+
+// Pha 2 khủng hoảng: lượt ngay sau khi đã đưa hotline mà user chỉ gọi "bạn ơi" -> vẫn ở safety mode nhưng KHÔNG lặp nguyên bài template.
+const crisisPhase2 = buildChatTurn(
+  [
+    user('tui muốn tự sát'),
+    { role: 'assistant', content: 'Bạn có đang an toàn không? Hãy gọi 115 hoặc Ngày Mai 0963061414 ngay nhé.' },
+    user('bạn ơi'),
+  ],
+  time,
+);
+assert.equal(crisisPhase2.isSafetyMode, true);
+assert.equal(crisisPhase2.promptKind, 'crisis');
+assert.match(crisisPhase2.systemPrompt, /KHÔNG copy-paste lặp nguyên văn/);
+assert.match(crisisPhase2.systemPrompt, /0963061414/);
+
+// Ngữ cảnh câu chào mở màn được truyền vào lượt 1 và không còn truyền thừa từ lượt 2.
+const withOpening = buildChatTurn([user('Tệ lắm')], time, null, null, undefined, 'Đêm qua bạn ngủ thế nào?');
+assert.match(withOpening.systemPrompt, /Đêm qua bạn ngủ thế nào\?/);
+const laterTurn = buildChatTurn(
+  [user('Tệ lắm'), { role: 'assistant', content: 'Đêm qua khó ngủ hả bạn?' }, user('Ừ')],
+  time,
+  null,
+  null,
+  undefined,
+  'Đêm qua bạn ngủ thế nào?',
+);
+assert.doesNotMatch(laterTurn.systemPrompt, /Đêm qua bạn ngủ thế nào\?/);
+
+// Hậu xử lý: khử câu hỏi mớm đuôi, ép tối đa 1 dấu hỏi, gọt markdown/list và xóa emoji giữa câu.
+assert.equal(
+  finishChatReply('Áp lực dồn đọng khiến đầu óc quay cuồng hẳn nhỉ? Hôm nay bạn vướng việc gì nhất?', false),
+  'Áp lực dồn đọng khiến đầu óc quay cuồng hẳn. Hôm nay bạn vướng việc gì nhất?',
+);
+assert.equal(
+  finishChatReply('Nghe tin bạn alo là có chuyện rồi đúng không? Có chuyện gì khiến bạn mệt vậy?', false),
+  'Nghe tin bạn alo là có chuyện rồi. Có chuyện gì khiến bạn mệt vậy?',
+);
+assert.equal(
+  finishChatReply('Nghe hơi "bad boy" đó. 😬 Cứ chơi vậy đi.', false),
+  'Nghe hơi "bad boy" đó. Cứ chơi vậy đi.',
+);
+const strippedList = finishChatReply(
+  'Mình gợi ý vài ý:\n\n1. **Đi dạo 10 phút**\n2. **Uống cốc nước mát**\n3. **Tắt thông báo**\n4. **Ngủ sớm**',
+  false,
+);
+assert.doesNotMatch(strippedList, /\*\*|^\s*\d+\./m);
+assert.ok(strippedList.includes('Đi dạo 10 phút') && !strippedList.includes('Ngủ sớm'));
+assert.equal(
+  finishChatReply('Dạ, mình hiểu bạn đang trải qua những cảm xúc vô cùng nặng nề và khó khăn.\n\nBạn có đang an toàn không? Gọi 115 nhé.', true),
+  'Bạn có đang an toàn không? Gọi 115 nhé.',
 );
 
 console.log('eval_checks ok');

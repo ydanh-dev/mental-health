@@ -100,7 +100,8 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
       }
 
       try {
-        const response = await requestAIChat(history, scores, profile, displayName);
+        const openingPrompt = history.length <= 1 ? initialMessages[0]?.content : undefined;
+        const response = await requestAIChat(history, scores, profile, displayName, openingPrompt);
         const saved = await insertMessage({ content: response.message, conversationId, role: 'assistant', userId });
         const title = makeTitle(history.find((message) => message.role === 'user')?.content ?? '');
 
@@ -114,7 +115,7 @@ export function useChat({ displayName, profile, scores, userId }: UseChatInput) 
         setError(replyError instanceof Error ? replyError.message : 'Mình chưa trả lời được.');
       }
     },
-    [displayName, patch, profile, scores, userId],
+    [displayName, initialMessages, patch, profile, scores, userId],
   );
 
   // Trả true khi tin nhắn đã được lưu (dù AI có trả lời hay chưa) để ô nhập không khôi phục chữ và gây lặp tin.

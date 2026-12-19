@@ -18,8 +18,9 @@ export async function requestAIChat(
   scores?: ScoreResult | null,
   onboardingProfile?: OnboardingProfile | null,
   displayName?: string,
+  openingPrompt?: string,
 ): Promise<AIChatResponse> {
-  const message = await sendMessage(messages, scores, onboardingProfile, displayName);
+  const message = await sendMessage(messages, scores, onboardingProfile, displayName, openingPrompt);
 
   return {
     message,
